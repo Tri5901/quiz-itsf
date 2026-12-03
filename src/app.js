@@ -2,7 +2,7 @@
 const MODE=location.hash==="#libre"?"libre":location.hash==="#situations"?"sit":null;
 const N=10,NQ=8,SCPOS=[4,9],KEY="itsfq2";
 const isSc=p=>SCPOS.includes(p),qi=p=>p-SCPOS.filter(x=>x<p).length;
-const SCREL={A:[51],B:[49],C:[58],D:[56],E:[51],F:[30],G:[0,23,24],H:[22,14],I:[22,14],J:[50],K:[50],L:[48],M:[52,53,54],N:[51],O:[55,80],P:[47],Q:[57],R:[32,77],T:[],U:[31],X:[53],Y:[],Z:[],AA:[],AB:[39],AD:[41],AE:[35],AI:[51],AJ:[],AK:[50],AL:[62,63,78]};
+const SCREL={A:[51],B:[49],C:[57,58],D:[56],E:[51],F:[30],G:[0,23,24],H:[22,14],I:[22,14],J:[50],K:[50],L:[48],M:[52,53,54],N:[51],O:[55,80],P:[47],Q:[57],R:[32,77],T:[],U:[31],X:[53],Y:[],Z:[],AA:[],AB:[39],AD:[41],AE:[35],AI:[51],AJ:[],AK:[50],AL:[62,63,78]};
 const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const hm=/^#jour-(\d{1,3})$/.exec(location.hash);const today=hm?new Date(2026,10,29+(+hm[1]),12):new Date(),TK=dkey(today);
 const dayNum=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/864e5);
