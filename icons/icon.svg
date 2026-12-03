@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#17603a"/>
+<g opacity=".08" fill="#fff"><rect x="64" width="64" height="512"/><rect x="192" width="64" height="512"/><rect x="320" width="64" height="512"/><rect x="448" width="64" height="512"/></g>
+<rect x="60" y="246" width="392" height="20" rx="10" fill="#cfd6d2"/>
+<rect x="226" y="176" width="60" height="160" rx="24" fill="#f28c28"/><circle cx="256" cy="176" r="30" fill="#f28c28"/>
+<circle cx="340" cy="330" r="38" fill="#f2c230"/><circle cx="328" cy="318" r="10" fill="#fff" opacity=".7"/>
+<text x="256" y="128" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="72" fill="#fff">ITSF</text></svg>

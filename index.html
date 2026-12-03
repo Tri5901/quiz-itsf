@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17603a">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiz ITSF">
+<title>Quiz règlement ITSF</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, learning
+   IDEA the score counter on a baby-foot table: ten beads slide along a rod as you answer
+   PICTURE the question card, large, with the bead counter above it
+   COLOUR felt green ground band, white ink, ball yellow accent, red for errors
+   TYPE Barlow Condensed + Inter
+   LAYOUT green band with title and counter, card beneath; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f2,#0f1712);--card:light-dark(#ffffff,#18231c);--ink:light-dark(#13201a,#e9f0eb);--mut:light-dark(#4d5e54,#9fb2a6);--felt:light-dark(#17603a,#123f27);--felt2:light-dark(#1d7346,#185232);--ball:#f2c230;--ok:light-dark(#1b7a45,#4fcf86);--okbg:light-dark(#e3f4e9,#163524);--ko:light-dark(#b3261e,#ff7d72);--kobg:light-dark(#fbe7e5,#3a1c1a);--line:light-dark(#d6ded8,#2a3a30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto}
+header{background:var(--felt);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:26px;background-image:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.035) 46px 92px)}
+h1{font:700 clamp(34px,6vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+.sub{margin:6px 0 0;color:#d5e9dc;font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.streak{text-align:right;font-size:14px;color:#d5e9dc}
+.streak b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--ball)}
+.rod{position:relative;margin-top:22px;height:34px;display:flex;align-items:center;gap:6px}
+.rod::before{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:linear-gradient(#cfd6d2,#8f9a94)}
+.bead{position:relative;flex:1;max-width:44px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 8%,#e9ece9 30%,#b9c1bc 100%);box-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .25s}
+.bead.ok{background:radial-gradient(circle at 35% 30%,#fff 0 8%,#ffd95a 35%,#d29e10 100%)}
+.bead.ko{background:radial-gradient(circle at 35% 30%,#fff 0 8%,#f08a80 35%,#a8261c 100%)}
+.bead.cur{transform:translateY(-4px);outline:2px solid #fff;outline-offset:2px}
+main{padding-block:26px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,32px)}
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--mut);font-size:14px;margin-bottom:10px}
+.q{font:600 clamp(22px,3.6vw,28px)/1.2 "Barlow Condensed",sans-serif;margin:0 0 20px;letter-spacing:.005em}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer;min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--felt2);background:color-mix(in srgb,var(--felt2) 7%,transparent)}
+.opt:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.opt.sel:not(.good):not(.bad){border-color:var(--felt2);background:color-mix(in srgb,var(--felt2) 14%,transparent)}
+.opt.sel .k{background:var(--felt2);border-color:var(--felt2);color:#fff}
+.opt.multi .k{border-radius:6px}
+.opt.good.sel,.opt.bad.sel{border-width:2.5px}
+.btn:disabled{opacity:.45;cursor:default}
+.hint{margin:-12px 0 14px;color:var(--mut);font-size:14px}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;border:1.5px solid var(--line);color:var(--mut)}
+.opt:disabled{cursor:default}
+.opt.good{border-color:var(--ok);background:var(--okbg)}
+.opt.good .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--ko);background:var(--kobg)}
+.opt.bad .k{background:var(--ko);border-color:var(--ko);color:#fff}
+.exp{margin-top:18px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--felt2) 9%,var(--card));border-left:4px solid var(--felt2)}
+.exp b{display:block;margin-bottom:2px}
+.exp .ref{color:var(--mut);font-size:14px;margin-top:6px}
+.row{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{font:600 16px Inter,sans-serif;border-radius:999px;padding:12px 22px;border:0;cursor:pointer;background:var(--felt);color:#fff;min-height:46px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.score{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.big{font:700 clamp(64px,12vw,92px)/1 "Barlow Condensed",sans-serif;color:var(--felt2)}
+.big small{font-size:.45em;color:var(--mut)}
+.rev{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.rev li{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rev .t{font-weight:600}
+.rev .a{font-size:15px;margin-top:4px}
+.rev .ko{color:var(--ko)}.rev .ok{color:var(--ok)}
+.hist{margin-top:26px}
+.hist h2{font:600 20px "Barlow Condensed",sans-serif;margin:0 0 8px}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.day{width:40px;text-align:center;font-size:12px;color:var(--mut)}
+.day i{display:block;height:40px;border-radius:8px;border:1px solid var(--line);margin-bottom:3px;font:700 15px/40px "Barlow Condensed",sans-serif;font-style:normal;color:var(--ink)}
+.testbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.testbar .btn{font-size:14px;padding:8px 16px;min-height:40px}
+.note{color:var(--mut);font-size:13px;margin-top:22px}
+.stage{background:#0b1626;border-radius:12px;overflow:hidden;margin:0 -4px}
+.stage svg{display:block;width:100%;height:auto;font-family:Inter,system-ui,sans-serif}
+.ctl{display:flex;align-items:center;gap:12px;margin:10px 0 6px;flex-wrap:wrap}
+.ctl .btn{padding:8px 16px;min-height:40px;font-size:14px}
+.bar{flex:1;min-width:120px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#38bdf8}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{font-size:13px;font-weight:600;padding:4px 10px;border-radius:8px;background:#0b1626;color:#fff}
+.pill.blue{background:#2f7de1}.pill.ok{background:#1fae5b}.pill.ko{background:#e5483b}
+.step{font-weight:600;margin:16px 0 8px}
+.opts.two{grid-template-columns:1fr 1fr}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:-8px 0 18px}
+.tabs a{color:#d5e9dc;text-decoration:none;font-size:14px;font-weight:600;padding:7px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.25)}
+.tabs a:hover{border-color:#fff;color:#fff}
+.tabs a[aria-current=page]{background:#fff;color:var(--felt);border-color:#fff}
+.tabs a:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.bead{transition:none}}
+</style>
+</head>
+<body>
+<header class="pad"><div class="wrap">
+  <nav class="tabs" aria-label="Sections"><a href="#">Quiz du jour</a><a href="#libre">Entraînement libre</a><a href="#situations">Mises en situation</a></nav>
+  <div class="top">
+    <div><h1 id="title">Quiz du jour : règlement ITSF</h1><p class="sub" id="date"></p><p class="sub" id="lvl"></p></div>
+    <div class="streak"><b id="streak">0</b>jours d'affilée</div>
+  </div>
+  <div class="rod" id="rod" aria-hidden="true"></div>
+</div></header>
+<main class="pad"><div class="wrap">
+  <section class="card" id="card" aria-live="polite"></section>
+  <section class="hist"><h2>Vos 14 derniers jours</h2><div class="days" id="days"></div></section>
+  <div class="testbar"><button class="btn alt" id="nextday">Passer au jour suivant (test)</button><button class="btn alt" id="today" hidden>Revenir à aujourd'hui</button></div>
+  <p class="note" id="note">8 questions et deux mises en pratique animées par jour, tirées des Règles de match standard ITSF 3.0 (traduction française), de plus en plus difficiles d'un jour à l'autre. Une question ou une situation ratée revient au hasard 2 à 5 jours plus tard, jusqu'à ce qu'elle soit réussie. Après le jour 8, le quiz passe en mode expert (questions les plus difficiles). Nouveau quiz à minuit ; vos résultats restent dans ce navigateur.</p>
+</div></main>
+<script>
+const BANK=[
+["Quelle est la durée maximale d'une possession active ?",["12 secondes","10 secondes","15 secondes","20 secondes"],"Chaque possession active est limitée à 12 secondes.","§5"],
+["Combien de temps dure au maximum la pause entre les points ?",["5 secondes","10 secondes","30 secondes","90 secondes"],"Entre les points, la pause commence au but marqué et dure 5 secondes au maximum.","§8.1"],
+["Combien de temps dure au maximum la pause entre les manches ?",["90 secondes","60 secondes","2 minutes","30 secondes"],"La pause entre les manches dure 90 secondes au maximum.","§8.1"],
+["De combien un temps mort prolonge-t-il une pause ?",["30 secondes au maximum","60 secondes au maximum","45 secondes au maximum","15 secondes au maximum"],"Un temps mort prolonge la durée d'une pause de 30 secondes au maximum.","§9"],
+["Combien de temps morts chaque équipe a-t-elle par manche ?",["Deux","Un","Trois","Autant qu'elle veut"],"Chaque équipe dispose de deux temps morts par manche.","§9"],
+["Un temps mort demandé entre deux manches est décompté…",["sur la manche suivante","sur la manche qui vient de finir","sur aucune manche","sur le total du match"],"Un temps mort demandé entre les manches est décompté dans le total de la manche suivante.","§9"],
+["Comment demande-t-on un temps mort ?",["Geste en T avec les deux mains au-dessus de la surface de jeu, en annonçant « Temps mort ! »","En levant la main","En tapant deux fois sur la caisse","En le demandant à l'adversaire, qui doit accepter"],"Le joueur fait un T avec les deux mains au-dessus de la surface de jeu et annonce en même temps « Temps mort ! ».","§9"],
+["Pendant le prélude, combien de temps chaque équipe a-t-elle pour évaluer le matériel, de chaque côté de la table ?",["60 secondes","30 secondes","90 secondes","2 minutes"],"Chaque équipe dispose de 60 secondes de chaque côté de la table pour évaluer le matériel et les conditions de jeu.","§3.1"],
+["Combien de temps dure au maximum l'échauffement avant la première manche ?",["90 secondes","60 secondes","2 minutes","5 minutes"],"Les joueurs peuvent s'entraîner sur leur côté pendant 90 secondes au maximum avant la première manche.","§3.4"],
+["Si les équipes ne s'accordent pas sur le jeu de balles, que joue-t-on ?",["Une seule balle neuve","Trois balles neuves","La balle de l'équipe qui sert","La balle du match précédent"],"À défaut d'accord, le jeu de balles est constitué d'une seule balle neuve.","§3.2"],
+["Au début d'une pause entre les manches, une équipe veut une balle neuve. Que faut-il ?",["Informer l'autre équipe : son accord n'est pas requis","L'accord de l'autre équipe","L'accord d'un arbitre","C'est impossible en cours de match"],"L'une ou l'autre équipe peut l'exiger ; l'autre doit être informée, mais son accord n'est pas requis.","§3.2"],
+["Que choisit le gagnant du tirage au sort initial ?",["Le côté de table pour la première manche ou le premier engagement","Le côté et le premier engagement","Uniquement le premier engagement","Uniquement le côté de table"],"Il choisit l'un des deux ; le perdant reçoit l'option restante.","§3.3"],
+["Après un point marqué, quelle équipe fait l'engagement suivant ?",["Celle qui a encaissé le point","Celle qui a marqué le point","Les équipes alternent","Celle qui a gagné le tirage au sort"],"Les engagements suivants sont effectués par l'équipe qui a encaissé le point précédent.","§4"],
+["La mauvaise équipe a engagé. L'erreur est vue avant la transition contrôlée suivante de l'autre équipe. Que fait-on ?",["On donne la balle à la bonne équipe pour l'engagement","On annule le dernier point","Pénalty pour l'équipe lésée","Rien, le jeu continue"],"La balle doit être donnée à la bonne équipe. Une fois que l'autre équipe a effectué une transition contrôlée, aucune réclamation n'est plus admise.","§4"],
+["Quelles sont les trois étapes du service ?",["Récupérer et placer la balle, protocole de prêt, transfert d'ouverture","Placer la balle, tirer, annoncer le score","Demande de prêt, tir, réponse de prêt","Tirage au sort, placement, engagement"],"Le service se fait en trois étapes : récupération et placement de la balle, protocole de prêt, transfert d'ouverture.","§4"],
+["La balle sort de la table. Qui la sert ?",["La barre des 2 de l'équipe adverse de celle qui a eu la dernière possession contrôlée","La barre des 5 de l'équipe qui a eu la dernière possession contrôlée","La barre des 3 de l'équipe qui n'a pas touché la balle","L'équipe qui a fait le dernier engagement"],"On identifie l'équipe qui a eu la dernière possession contrôlée ; la balle est servie par la barre des 2 de l'autre équipe.","§8.2.2"],
+["Une balle morte s'arrête derrière une barre des 5. D'où est-elle servie ?",["Barre des 2 de la zone défensive la plus proche","Barre des 5 de l'équipe qui a fait le dernier engagement","Barre des 3 de l'équipe qui défend","Barre du gardien la plus proche"],"Derrière une barre des 5, la balle morte est servie par la barre des 2 de la zone défensive la plus proche.","§8.2.1"],
+["Une balle morte s'arrête entre les deux barres des 5. Qui la sert ?",["La barre des 5 de l'équipe qui a fait le dernier engagement","La barre des 5 de l'équipe qui n'a pas engagé","La barre des 2 la plus proche","L'équipe qui mène au score"],"Entre les barres des 5, la balle est servie par la barre des 5 de l'équipe qui a eu le dernier engagement.","§8.2.1"],
+["À la barre des 5, depuis quelle figurine se fait le service ?",["La figurine centrale","N'importe quelle figurine","Une figurine extérieure","La figurine la plus proche de la balle"],"À la barre des 5 comme à la barre des 3, le service se fait depuis la figurine centrale.","§4.1"],
+["À la barre des 2, depuis quelle figurine se fait le service ?",["L'une ou l'autre figurine","La figurine de droite uniquement","La figurine de gauche uniquement","Celle désignée par l'adversaire"],"À la barre des 2, la balle peut être placée à portée de l'une ou l'autre figurine.","§4.1"],
+["À quel moment commence le jeu actif ?",["Quand la réponse de prêt est donnée","Quand la demande de prêt est émise","Au premier contact avec la balle","À la fin du transfert d'ouverture"],"Le jeu actif commence lorsque la réponse de prêt est donnée.","§4.2"],
+["Comment doivent être faites la demande et la réponse de prêt ?",["À voix haute et audible, en un seul mot sans ambiguïté","Par un signe de tête","Par un geste de la main","Elles sont facultatives"],"Elles sont prononcées de manière audible, en un seul mot sans ambiguïté, par exemple « Prêt ? » et « Prêt ! ».","§4.2"],
+["Le serveur effectue une transition sans transfert d'ouverture. C'est sa première faute sur ce service. Résolution ?",["Replay","Attribution de possession à la barre des 5","Faute de conduite","Avertissement"],"Première infraction au cours du service : Replay. Infractions suivantes sur le même service : Attribution de possession à la barre des 5.","§4.3"],
+["Quelle est la résolution d'un dépassement de la durée de possession ?",["Attribution de possession à la barre des 5","Pénalty","Replay","Avertissement"],"La règle Durée de possession est sanctionnée par une Attribution de possession à la barre des 5.","§5"],
+["Après une réclamation de durée de possession, les joueurs ne sont pas d'accord. Que se passe-t-il ?",["Le match passe sous contrôle du temps et l'équipe interrompue reçoit un Replay","L'équipe qui a réclamé reçoit la balle à la barre des 5","On fait appel au directeur du tournoi","Le point en cours est rejoué par un engagement"],"S'ils ne sont pas d'accord, le match devrait se poursuivre sous contrôle du temps, et l'équipe dont la possession a été interrompue reçoit un Replay.","§5.1"],
+["« Balle précaire » a été annoncé, puis la balle tombe dans le but. Que se passe-t-il ?",["Le but ne compte pas ; la balle est servie par la barre des 5 adverse","Le but compte","Le but compte et l'équipe reçoit un avertissement","On rejoue un engagement"],"Après la déclaration, le but ne compte pas ; la balle est récupérée et servie depuis la barre des 5 de l'équipe adverse.","§5.2"],
+["Une balle précaire est inatteignable par le gardien. Que fait-on ?",["C'est une balle morte, servie par la barre des 2 de cette équipe","Elle est servie par la barre des 5 adverse","On donne un point à l'adversaire","On rejoue un engagement"],"Si le gardien ne peut pas l'atteindre, c'est une balle morte, servie depuis la barre des 2 de cette équipe.","§5.2"],
+["Un joueur refuse d'utiliser ses compteurs. Résolution ?",["Faute de conduite","Avertissement","Pénalty","Aucune sanction"],"La règle Utilisation des compteurs est sanctionnée par une Faute de conduite.","§6"],
+["Quand un but est-il marqué ?",["Quand la balle franchit complètement la ligne de but, même si elle ressort ensuite","Quand la balle touche le fond de la cage","Seulement si la balle reste dans le but","Quand les deux équipes l'ont validé"],"Un but est marqué lorsque la balle franchit complètement la ligne de but, qu'elle ressorte ou non du but par la suite.","§7"],
+["Dans lequel de ces cas la balle n'est-elle PAS hors table ?",["Elle revient en jeu après avoir heurté un compteur","Elle heurte la lampe au-dessus de la table","Elle s'immobilise sur le dessus de la caisse","Elle touche un spectateur"],"Elle n'est pas hors table si elle revient en jeu après avoir heurté un compteur, un poteau, la barre transversale ou rebondi sur la caisse.","§8.2.2"],
+["Un joueur fait passer la balle en transition contrôlée directement au-dessus d'une barre adverse. Résolution ?",["Attribution de possession à la barre des 5 (Lob illégal)","Replay","Faute de conduite","Aucune, c'est légal"],"La règle Lob illégal est sanctionnée par une Attribution de possession à la barre des 5.","§8.2.2"],
+["Un joueur fléchit sa barre pour toucher une balle autrement inatteignable. Résolution ?",["Attribution de possession à la barre des 5","Replay","Avertissement","Aucune, c'est légal"],"C'est la règle Flexion illégale : Attribution de possession à la barre des 5.","§8.2.1"],
+["Un joueur interrompt le jeu pendant une transition contrôlée. Quelle règle enfreint-il ?",["Comportement perturbateur","Retard de jeu","Influence illégale","Aucune"],"Un joueur qui interrompt le jeu pendant une transition contrôlée enfreint la règle Comportement perturbateur.","§8.2.3"],
+["Une perturbation (panne d'éclairage, balle d'une autre table…) a influé sur une séquence de jeu. Que fait-on ?",["Replay pour l'équipe qui avait en dernier la possession contrôlée","Engagement pour l'équipe qui défendait","On garde l'action telle quelle","Pénalty pour l'équipe lésée"],"La séquence perturbée n'est pas maintenue ; une fois la perturbation résolue, Replay pour l'équipe qui avait en dernier la possession contrôlée.","§8.2.4"],
+["Quand l'équipe au service perd-elle la possibilité de demander un temps mort ?",["Quand elle émet la demande de prêt","Quand l'adversaire donne la réponse de prêt","Au premier contact avec la balle","À la fin de la pause"],"L'équipe au service la perd en émettant la demande de prêt ; l'adversaire la perd en donnant la réponse de prêt.","§9"],
+["Un joueur interrompt le jeu actif pour signaler une faute de sa propre équipe. Résolution ?",["Attribution de possession à la première barre atteignable","Faute de conduite","Replay","Aucune, c'est fair-play"],"La règle Interruption pour auto-infraction est sanctionnée par une Attribution de possession à la première barre atteignable.","§10"],
+["Les joueurs ne s'accordent pas sur les faits d'une réclamation. Quel est le compromis typique ?",["Un Replay","Un pénalty","Un engagement","Un pile ou face"],"Un compromis typique est un Replay, c'est-à-dire un service depuis la barre de la dernière possession contrôlée.","§10.3"],
+["Qui accorde un arrêt médical et fixe sa durée ?",["Le directeur du tournoi","L'équipe adverse","Le joueur concerné","Le capitaine de l'équipe"],"Le directeur du tournoi détermine si l'arrêt est accordé et sa durée autorisée.","§11"],
+["En double, quelle équipe doit prendre ses positions en premier ?",["Celle qui a l'engagement","Celle qui défend","Celle qui a gagné le tirage au sort","Peu importe"],"L'équipe qui a l'engagement doit prendre ses positions de jeu avant l'autre équipe.","§12"],
+["Deux équipiers changent de position pendant le jeu actif. Résolution ?",["Faute de conduite","Avertissement","Replay","Aucune"],"La règle Changement de position illégal est sanctionnée par une Faute de conduite.","§12"],
+["Après la première manche, aucune équipe ne demande à changer de côté. Que se passe-t-il ?",["Les équipes restent du même côté jusqu'à la fin du match","Elles changent quand même","Elles changent à la mi-match","L'arbitre décide"],"Si aucune équipe ne demande de changement, les équipes restent du même côté pour le reste du match.","§13"],
+["Pendant un arrêt, à partir de quand les joueurs peuvent-ils s'entraîner ?",["Quand l'arrêt a dépassé 10 minutes","Après 5 minutes","Après 2 minutes","Jamais pendant un arrêt"],"L'entraînement est autorisé entre les manches et pendant tout arrêt ayant dépassé 10 minutes.","§14"],
+["Une équipe demande la table pour elle seule pour s'entraîner. Qui prend la première moitié du temps ?",["L'équipe qui a gagné la manche précédente","L'équipe qui a perdu la manche précédente","L'équipe qui a demandé","Celle qui a gagné le tirage au sort"],"Le temps est partagé : le gagnant de la manche précédente prend la première moitié.","§14"],
+["Deuxième retard de jeu dans le match. Résolution ?",["Temps mort forcé","Avertissement","Pénalty","Forfait de manche"],"Retard de jeu : 1re infraction Avertissement, 2e Temps mort forcé, suivantes Pénalty.","§15"],
+["Troisième retard de jeu dans le match. Résolution ?",["Pénalty","Temps mort forcé","Avertissement","Forfait de match"],"À partir de la troisième infraction dans le même match : Pénalty.","§15"],
+["En double, quelles barres contrôle le joueur arrière ?",["Le gardien et la barre des 2","La barre des 2 et la barre des 5","Le gardien seul","La barre des 5 et la barre des 3"],"Un joueur contrôle la barre du gardien et la barre des 2, l'autre la barre des 5 et la barre des 3.","§16"],
+["Avec quelle partie du corps un joueur peut-il contrôler une barre ?",["Le bras, du coude jusqu'aux doigts","Uniquement la main","N'importe quelle partie du corps","La main et la hanche"],"Une barre est sous contrôle quand le joueur tient la poignée avec une partie du bras, du coude jusqu'aux doigts.","§16"],
+["Un joueur touche volontairement une barre adverse avec son corps pendant le jeu actif. Résolution ?",["Attribution de possession à la première barre atteignable et Faute de conduite","Seulement un Replay","Seulement un avertissement","Aucune"],"Interférence de barre : Attribution de possession à la première barre atteignable ; si le contact était intentionnel, Faute de conduite.","§17"],
+["Qu'est-ce qu'une « roulette avant contact » ?",["Faire tourner la barre pour qu'elle passe plus d'une fois dans la zone de frappe avant de frapper la balle","Frapper la balle avec la tête de la figurine","Tourner la barre de plus de 90°","Lâcher la poignée après le tir"],"Un joueur ne doit pas provoquer une transition en faisant entrer la barre dans la zone de frappe plus d'une fois avant de frapper la balle.","§18"],
+["Laquelle de ces passes n'a AUCUNE restriction ?",["D'une barre défensive vers la barre des 3","De la barre des 5 vers la barre des 3, sans contact adverse","De la barre des 2 vers la barre des 5, sans contact adverse","Du gardien vers la barre des 5, sans contact adverse"],"Il n'y a aucune restriction sur les passes d'une barre défensive vers la barre des 3.","§19"],
+["Après combien de rebonds consécutifs de figurine extérieure la passe directe avec cette figurine est-elle interdite ?",["Trois ou plus","Deux ou plus","Quatre ou plus","Cinq ou plus"],"Pas de passe directe avec la figurine extérieure après trois rebonds de figurine extérieure consécutifs ou plus.","§19.1.1"],
+["Comment lève-t-on les restrictions de la passe directe (balle arrêtée, bloquée…) ?",["Par un transfert, ou en jouant la balle contre la paroi arrière","En attendant 5 secondes","En annonçant la passe","En touchant la paroi latérale"],"La restriction est levée en effectuant un transfert ou en jouant la balle contre la paroi arrière.","§19.1"],
+["Un mouvement de caisse de niveau 2, c'est…",["Une vibration ressentie et visible","Une vibration ressentie mais pas visible","Une forte secousse","Un déplacement des pieds de la table"],"Niveau 1 : ressenti mais pas visible. Niveau 2 : ressenti et vu. Niveau 3 : forte secousse.","§20"],
+["Hors arbitrage, mouvement de caisse de niveau 2 pendant que l'adversaire a la possession contrôlée. Résolution ?",["Replay","Attribution de possession à la barre des 3","Faute de conduite","Avertissement"],"Mouvement de la caisse de niveau 2 pendant une possession contrôlée : Replay (en match arbitré : Reset ou Replay).","§20.1"],
+["Première secousse de niveau 3 du match pendant la possession contrôlée adverse. Résolution ?",["Avertissement et Replay","Pénalty","Attribution de possession à la barre des 3","Faute de conduite"],"Première infraction du match : Avertissement, Replay. Suivantes : Attribution de possession à la barre des 3.","§20.1"],
+["Troisième déplacement de la table dans le même match. Résolution ?",["Pénalty","Avertissement","Attribution de possession à la barre des 5","Forfait de manche"],"Déplacement de la table : 1re infraction Avertissement + attribution, 2e attribution, suivantes Pénalty.","§20.3"],
+["La balle est coincée contre la paroi latérale. Que peut faire le joueur ?",["Cogner la barre de possession contre la paroi latérale opposée","Souffler sur la balle","La pousser à la main","Secouer la table"],"Il est légal de cogner la barre de possession contre la paroi latérale opposée pour libérer une balle coincée.","§21"],
+["Une influence illégale empêche la balle d'entrer dans le but de l'équipe fautive. Que se passe-t-il ?",["Un point est attribué à l'équipe adverse","On rejoue un Replay","Le but est refusé sans autre conséquence","Pénalty"],"Si l'action empêche la balle d'entrer dans le but de l'équipe fautive, l'équipe adverse se voit attribuer un point.","§21"],
+["Pendant le jeu actif, un joueur met la main dans l'espace de jeu sans consentement. Résolution ?",["Faute de conduite","Replay","Avertissement","Aucune si la balle n'est pas touchée"],"La règle Intrusion est sanctionnée par une Faute de conduite.","§22"],
+["Lequel de ces gestes n'est PAS de la maintenance courante ?",["Modifier les caractéristiques de jeu de la table","Dégager les débris de la surface de jeu","Lubrifier les barres","Resserrer une poignée desserrée"],"La maintenance courante : débris, lubrification, poignée ou grip desserré. Modifier les caractéristiques de jeu est illégal.","§23.1 et §23.2"],
+["Un joueur a mis un produit d'adhérence sur ses poignées. Que doit-il faire avant de changer de côté ?",["Retirer des poignées tout ce qu'il y a appliqué","Rien","Prévenir l'adversaire","Demander un arbitre"],"Avant de changer de côté, un joueur doit retirer des poignées toutes les substances et matériaux qu'il y a appliqués.","§23.2"],
+["Le match est déplacé sur une autre table. Qu'est-ce qui est refait ?",["Le tirage au sort initial","Le score","Le décompte des temps morts","Les sanctions en cours"],"Le score, les temps morts et les sanctions sont reportés ; le tirage au sort initial est refait.","§23.4"],
+["À quel moment le coaching est-il interdit ?",["Pendant une balle morte","Pendant le prélude","Entre les points","Pendant un arrêt médical"],"Le coaching est autorisé pendant le prélude, entre les points, entre les manches et pendant un arrêt médical, mais pas pendant le jeu actif ni les autres interruptions.","§24.4"],
+["En double, les deux partenaires peuvent-ils se parler pendant le jeu actif ?",["Oui, s'ils ont la possession contrôlée de la balle","Non, jamais","Oui, à tout moment sans condition","Seulement pendant un temps mort"],"L'échange entre partenaires n'est pas du coaching ; il est autorisé même pendant le jeu actif s'ils ont la possession contrôlée.","§24.4"],
+["En match arbitré, quelle est la sanction d'un carton jaune ?",["Pénalty","Forfait de manche","Avertissement","Forfait de match"],"Jaune : Pénalty. Premier rouge : Forfait de manche. Second rouge : Forfait de match.","§27"],
+["En match arbitré, quelle est la sanction d'un premier carton rouge ?",["Forfait de manche","Forfait de match","Pénalty","Exclusion du tournoi"],"Premier rouge : Forfait de manche ; second rouge : Forfait de match.","§27"],
+["Combien de contestations de fait infructueuses une équipe peut-elle faire avant de perdre ce droit dans la manche ?",["Deux","Une","Trois","Illimité"],"Après deux contestations de fait infructueuses dans une manche, l'équipe ne peut plus en faire dans cette manche.","§26.2.1"],
+["Combien de contestations de règle infructueuses une équipe peut-elle faire avant de perdre ce droit ?",["Deux par match","Deux par manche","Une par match","Trois par match"],"Après deux contestations de règle infructueuses dans un match, l'équipe ne peut plus en faire dans ce match.","§26.2.2"],
+["Jusqu'à quand peut-on contester une décision de l'arbitre ?",["Avant la reprise du jeu actif, ou avant que l'arbitre quitte la table si le match est fini","Jusqu'à la fin de la manche","Jusqu'à la fin du tournoi","Dans les 5 minutes"],"Toute contestation doit être faite avant la reprise du jeu actif, ou, si le match est terminé, avant que l'arbitre ait quitté la table.","§26.2"],
+["En double, qui choisit en premier son joueur pour un pénalty ?",["L'équipe fautive, qui désigne son défenseur","L'équipe non fautive, qui désigne son tireur","L'arbitre","Les deux en même temps"],"L'équipe fautive choisit d'abord son défenseur, puis l'équipe non fautive choisit son tireur.","§28"],
+["Une équipe se voit infliger un troisième pénalty dans la même manche. Résolution ?",["Forfait de manche","Forfait de match","Un quatrième pénalty","Avertissement"],"La règle Limite de pénaltys est sanctionnée par un Forfait de manche.","§28"],
+["Lequel de ces cas termine un pénalty sans succès ?",["La transition va vers l'arrière","Le défenseur touche la balle","La balle touche une paroi latérale","Le tireur fait un transfert"],"Le pénalty échoue notamment si la transition va vers l'arrière, si la balle devient morte ou sort de la zone défensive.","§28"],
+["Après une Attribution d'un point, qui a l'engagement ?",["L'équipe fautive","L'équipe non fautive","L'équipe qui a gagné le tirage au sort","On fait un pile ou face"],"Un point est attribué à l'équipe non fautive ; l'équipe fautive a ensuite l'engagement.","§27"],
+["L'équipe non fautive continue de jouer sans réclamer. Quand perd-elle le droit de déclarer l'infraction ?",["Après une transition contrôlée suivant sa prochaine possession contrôlée","Immédiatement","À la fin de la manche","Au point suivant"],"Elle perd le droit de déclarer l'infraction après une transition contrôlée faisant suite à sa prochaine possession contrôlée.","§27"],
+["L'arbitre annonce « Reset ». Que se passe-t-il ?",["Le jeu continue ; chrono de possession et compte des rebonds sont remis à zéro","Le jeu s'arrête et la balle est retenue","On rejoue un engagement","L'équipe reçoit un avertissement"],"« Reset » signale une infraction mineure : le jeu actif se poursuit, chronomètre de possession et rebonds de figurine extérieure sont réinitialisés.","§26.1 et §27"],
+["Quand une balle est-elle atteignable par une barre ?",["Quand le pied d'une figurine peut la toucher sans fléchir la barre","Quand une figurine peut la toucher, même en fléchissant la barre","Quand elle est à moins de 5 cm d'une figurine","Quand elle est en mouvement"],"Une balle est atteignable si le pied de n'importe quelle figurine de cette barre peut entrer en contact avec elle sans fléchir la barre.","§29.4"],
+["Une action illégale peut-elle être utilisée comme feinte ?",["Non, jamais","Oui, si elle est brève","Oui, hors match arbitré","Oui, une fois par manche"],"Toute action qui serait illégale dans un certain contexte ne peut pas être utilisée comme feinte.","§24.3"],
+["Quelles résolutions sanctionnent un Comportement perturbateur ?",["Attribution de possession à la première barre atteignable","Faute de conduite","Replay","Avertissement"],"Comportement perturbateur : Attribution de possession à la première barre atteignable ET Faute de conduite.","§24.2",[0,1]],
+["Quand le coaching est-il autorisé ?",["Entre les points","Pendant un arrêt médical","Pendant une balle morte","Pendant le jeu actif"],"Le coaching est autorisé pendant le prélude, entre les points, entre les manches et pendant un arrêt médical.","§24.4",[0,1]],
+["Dans quels cas la balle est-elle hors table ?",["Elle s'immobilise sur le dessus de la caisse","Elle heurte la lampe au-dessus de la table","Elle revient en jeu après avoir heurté un compteur","Elle revient en jeu après avoir touché un poteau de but"],"Hors table : la balle s'immobilise sur la caisse ou heurte un accessoire qui n'est pas d'origine (lampe, caméra…). Compteurs et poteaux font partie de la table.","§8.2.2",[0,1]],
+["Déplacement de la table, première infraction du match : quelles résolutions ?",["Avertissement","Attribution de possession à la première barre atteignable","Pénalty","Replay"],"Première infraction du match : Avertissement et Attribution de possession à la première barre atteignable.","§20.3",[0,1]],
+["Quand une équipe peut-elle demander un temps mort ?",["Entre les points","Entre les manches","Pendant le prélude","Pendant une balle morte"],"Un temps mort peut être demandé entre les points, entre les manches et pendant le service qui suit l'une de ces pauses ; jamais pendant le prélude.","§3 et §9",[0,1]]
+];
+const SCN=[
+{id:"A",t:"Passe en mouvement",T:5,legal:true,
+ ball:[[0,197,135],[0.5,197,135],[1.2,197,175],[1.4,197,175],[1.8,264.75,135],[5,264.75,135]],
+ rods:{5:[[0,0],[1.2,25]]},kicks:[[0.5,3,1],[1.4,3,2]],
+ subs:[[0,1.3,"La barre des 5 orange fait passer la balle d'une figurine à l'autre…"],[1.3,2.4,"…puis la passe vers la barre des 3, balle en mouvement."],[2.4,5,"La barre des 3 contrôle la balle."]],
+ pills:[[0.2,"info","Barre des 5 orange"],[1.2,"blue","Transfert, balle en mouvement"],[1.8,"info","Passe directe 5 → 3"]],
+ e:"Après un transfert, une passe directe est légale tant que la balle est en mouvement.",r:"§19"},
+{id:"B",t:"Passe de la barre des 2",T:4.5,legal:true,
+ ball:[[0,112.75,140],[1.6,112.75,140],[2.4,264.75,240],[4.5,264.75,240]],
+ rods:{1:[[0,0],[0.6,-5],[0.9,4],[1.2,-3],[1.5,0]],2:[[0,12]],4:[[0,20]]},kicks:[[1.6,1,0]],
+ subs:[[0,1.6,"Balle arrêtée sur la barre des 2 orange, le joueur hésite…"],[1.6,4.5,"…puis passe directement à sa barre des 3."]],
+ pills:[[0.2,"info","Balle arrêtée, barre des 2"],[0.7,"info","Hésitation avant la passe"],[1.8,"info","Passe 2 → 3"]],
+ e:"Il n'y a aucune restriction sur les passes d'une barre défensive vers la barre des 3, même sur balle arrêtée.",r:"§19"},
+{id:"C",t:"Main dans le jeu",T:4.5,legal:false,
+ ball:[[0,236,250],[2.2,212,205],[3.2,212,205],[4.2,212,284],[4.5,212,284]],
+ hand:[[1.5,212,345],[2.2,212,212],[3.2,212,212],[4.2,212,292],[4.5,212,292]],
+ subs:[[0,1.6,"La balle roule lentement entre les barres pendant le jeu actif."],[1.6,4.5,"Un joueur orange la récupère à la main, sans rien demander."]],
+ pills:[[0.2,"info","Jeu actif"],[2.2,"info","Main dans l'espace de jeu"],[2.6,"info","Aucun consentement demandé"]],
+ opts:["Faute de conduite","Replay","Attribution de possession à la barre des 5","Avertissement"],
+ e:"Pendant le jeu actif, introduire la main dans l'espace de jeu sans consentement est sanctionné par une Faute de conduite (règle Intrusion).",r:"§22"},
+{id:"D",t:"Balle coincée",T:4.5,legal:true,
+ ball:[[0,197,75],[1.45,197,75],[1.9,197,92],[4.5,197,92]],
+ rods:{3:[[0,-15],[1.0,-15],[1.15,19],[1.3,10],[1.45,19],[1.7,-3],[4.5,-3]]},shake:[[1.15,1.25,1.6],[1.45,1.55,1.6]],
+ subs:[[0,1.1,"La balle est arrêtée contre la paroi latérale, hors de contrôle."],[1.1,1.8,"Le joueur cogne sa barre contre la paroi opposée…"],[1.8,4.5,"…et la balle se décolle."]],
+ pills:[[0.2,"info","Balle arrêtée contre la paroi"],[1.1,"info","Barre cognée contre l'autre paroi"],[1.9,"info","La balle se libère"]],
+ e:"Une balle arrêtée contre la paroi latérale est une balle coincée : il est légal de cogner la barre de possession contre la paroi opposée pour la libérer.",r:"§21"},
+{id:"E",t:"Passe sur balle arrêtée",T:5,legal:false,
+ ball:[[0,197,135],[1.9,197,135],[2.4,264.75,175],[5,264.75,175]],
+ rods:{3:[[0,0],[0.6,-5],[0.9,4],[1.2,-3],[1.5,0]]},kicks:[[1.9,3,1]],
+ subs:[[0,1.9,"La balle est arrêtée devant la barre des 5. Le joueur feinte et hésite…"],[1.9,5,"…puis fait une passe directe vers sa barre des 3."]],
+ pills:[[0.2,"info","Balle arrêtée"],[0.7,"info","Feinte, hésitation"],[2.0,"info","Passe directe 5 → 3"]],
+ opts:["Attribution de possession à la barre des 5","Replay","Faute de conduite","Attribution de possession à la première barre atteignable"],
+ e:"Pas de passe directe sur une balle arrêtée après une feinte ou une hésitation (règle Passe sur balle arrêtée). Il fallait d'abord un transfert ou un appui contre la paroi arrière.",r:"§19.1"},
+{id:"F",t:"Le lob",T:4,legal:false,
+ ball:[[0,197,165,0],[1.0,197,165,0],[1.4,231,160,1],[1.8,264.75,155,0],[4,264.75,155,0]],
+ rods:{3:[[0,-10]],5:[[0,-20]]},kicks:[[1.0,3,2]],
+ subs:[[0,1.0,"La barre des 5 orange a la balle sous contrôle."],[1.0,4,"Elle la fait sauter par-dessus la barre des 5 bleue jusqu'à sa barre des 3."]],
+ pills:[[0.2,"info","Possession contrôlée"],[1.3,"info","La balle passe au-dessus de la barre"]],
+ opts:["Attribution de possession à la barre des 5","Replay","Faute de conduite","Pénalty"],
+ e:"Une transition contrôlée qui fait passer la balle directement au-dessus d'une barre adverse est un Lob illégal : Attribution de possession à la barre des 5.",r:"§8.2.2"},
+{id:"G",t:"Trop long à la barre des 5",T:6.2,legal:false,
+ ball:[[0,197,135],[1.3,197,215],[2.6,197,135],[3.9,197,215],[5.2,197,175],[6.2,197,175]],
+ timer:[0,5.2,0,13],say:[[5.3,6.2,231,60,"Stop !"]],
+ subs:[[0,5.2,"La barre des 5 orange garde la balle et la promène."],[5.2,6.2,"L'adversaire interrompt : la possession a dépassé la limite. Les deux équipes sont d'accord."]],
+ pills:[[0.2,"info","Possession active barre des 5"],[5.3,"info","Réclamation de durée de possession"]],
+ opts:["Attribution de possession à la barre des 5","Replay","Avertissement","Pénalty"],
+ e:"Une possession active est limitée à 12 secondes. Si les joueurs sont d'accord sur le dépassement, l'équipe adverse reçoit une Attribution de possession à la barre des 5.",r:"§5 et §5.1"},
+{id:"H",t:"Service sans transfert",T:4.6,legal:false,
+ ball:[[0,197,175],[2.6,197,175],[3.2,380,177],[4.6,384,177]],
+ rods:{4:[[0,20]],5:[[0,30]],6:[[0,0]],7:[[0,35]]},kicks:[[2.6,3,2]],
+ say:[[0.3,1.3,197,312,"Prêt ?"],[1.4,2.3,231,40,"Prêt !"]],
+ subs:[[0,2.4,"Engagement : demande de prêt, réponse de prêt."],[2.4,4.6,"Le joueur tire aussitôt avec la figurine centrale, sans toucher une autre figurine. But."]],
+ pills:[[0.2,"info","Engagement, figurine centrale"],[2.7,"info","Tir direct, aucun autre contact"],[3.3,"info","But"],[3.5,"info","Première fois sur ce service"]],
+ opts:["Replay","Attribution de possession à la barre des 5","Faute de conduite","Le but compte, avertissement"],
+ e:"Le serveur doit faire un transfert d'ouverture avant toute transition. Première infraction au cours du service : Replay (le but ne compte pas).",r:"§4.3"},
+{id:"I",t:"Service réglementaire",T:5,legal:true,
+ ball:[[0,197,175],[2.6,197,175],[3.0,197,215],[3.2,197,215],[3.7,380,195],[5,384,195]],
+ rods:{4:[[0,0]],5:[[0,-8]],6:[[0,40]],7:[[0,-30]]},kicks:[[2.6,3,2],[3.2,3,3]],
+ say:[[0.3,1.3,197,312,"Prêt ?"],[1.4,2.3,231,40,"Prêt !"]],
+ subs:[[0,2.4,"Engagement : demande de prêt, réponse de prêt."],[2.4,5,"La figurine centrale donne la balle à sa voisine, qui tire. But."]],
+ pills:[[0.2,"info","Engagement, figurine centrale"],[3.0,"info","Balle passée à une autre figurine"],[3.8,"info","But"]],
+ e:"Le transfert d'ouverture (de la figurine de service vers une autre figurine de la même barre) a été fait : le tir est légal et le but compte.",r:"§4.3"},
+{id:"J",t:"Deux rebonds puis passe",T:4.6,legal:true,
+ ball:[[0,197,95],[0.5,197,75],[0.9,197,95],[1.4,197,75],[1.8,197,95],[2.3,197,95],[2.8,264.75,110],[4.6,264.75,110]],
+ rods:{4:[[0,20]]},kicks:[[0.1,3,0],[1.0,3,0],[2.3,3,0]],
+ subs:[[0,2.2,"La figurine extérieure fait rebondir la balle contre la paroi, deux fois."],[2.2,4.6,"Puis elle passe directement à la barre des 3."]],
+ pills:[[0.5,"info","Rebond de figurine extérieure 1"],[1.4,"info","Rebond 2"],[2.4,"info","Passe directe, figurine extérieure"]],
+ e:"La passe directe avec la figurine extérieure n'est interdite qu'après trois rebonds consécutifs ou plus. Deux rebonds : la passe est légale.",r:"§19.1.1"},
+{id:"K",t:"Trois rebonds puis passe",T:5.5,legal:false,
+ ball:[[0,197,95],[0.5,197,75],[0.9,197,95],[1.4,197,75],[1.8,197,95],[2.3,197,75],[2.7,197,95],[3.2,197,95],[3.7,264.75,110],[5.5,264.75,110]],
+ rods:{4:[[0,20]]},kicks:[[0.1,3,0],[1.0,3,0],[1.9,3,0],[3.2,3,0]],
+ subs:[[0,3.1,"La figurine extérieure fait rebondir la balle contre la paroi, trois fois de suite."],[3.1,5.5,"Puis elle passe directement à la barre des 3."]],
+ pills:[[0.5,"info","Rebond 1"],[1.4,"info","Rebond 2"],[2.3,"info","Rebond 3"],[3.3,"info","Passe directe, figurine extérieure"]],
+ opts:["Attribution de possession à la barre des 5","Replay","Faute de conduite","Attribution de possession à la première barre atteignable"],
+ e:"Après trois rebonds de figurine extérieure consécutifs ou plus, la passe directe avec cette figurine est interdite : Attribution de possession à la barre des 5.",r:"§19.1.1"},
+{id:"L",t:"La roulette",T:4,legal:false,
+ ball:[[0,282.75,175],[1.8,282.75,175],[2.2,380,175],[4,384,175]],
+ rods:{6:[[0,0]],7:[[0,-40]]},spin:[[1.0,1.85,5]],
+ subs:[[0,1.0,"La barre des 3 orange a la balle arrêtée."],[1.0,4,"Le joueur fait tourner la barre sur plusieurs tours avant de toucher la balle. But."]],
+ pills:[[0.2,"info","Balle arrêtée, barre des 3"],[1.1,"info","Plusieurs tours avant le contact"],[2.3,"info","But"]],
+ opts:["Attribution de possession à la barre des 5","Le but compte, avertissement","Pénalty","Replay"],
+ e:"Faire passer la barre plus d'une fois dans la zone de frappe avant de frapper la balle est une Roulette avant contact : Attribution de possession à la barre des 5.",r:"§18"},
+{id:"M",t:"Grosse secousse",T:4.5,legal:false,
+ ball:[[0,282.75,175],[4.5,282.75,175]],
+ rods:{5:[[0,0],[0.5,-6],[0.9,5],[1.3,0]]},shake:[[1.5,2.3,4]],
+ subs:[[0,1.5,"La barre des 3 orange a la possession contrôlée et prépare son tir."],[1.5,4.5,"Le défenseur bleu secoue violemment la table. C'est la première fois du match."]],
+ pills:[[0.2,"info","Possession contrôlée adverse"],[1.6,"info","Secousse forte, visible"],[2.5,"info","Première fois dans le match"]],
+ opts:["Avertissement","Replay","Attribution de possession à la barre des 3","Pénalty"],ok:[0,1],
+ e:"Mouvement de la caisse de niveau 3 pendant une possession contrôlée adverse : première infraction du match, Avertissement et Replay ; ensuite, Attribution à la barre des 3.",r:"§20.1"},
+{id:"N",t:"Passe sur balle bloquée",T:4.6,legal:false,
+ ball:[[0,197,135],[1.9,197,135],[2.4,264.75,175],[4.6,264.75,175]],
+ pin:[[0.4,1.8,3,1]],kicks:[[1.9,3,1]],
+ subs:[[0,1.9,"La figurine de la barre des 5 bloque la balle contre le terrain…"],[1.9,4.6,"…puis la passe directement à la barre des 3."]],
+ pills:[[0.5,"info","Balle bloquée"],[2.0,"info","Passe directe 5 → 3"]],
+ opts:["Attribution de possession à la barre des 5","Replay","Avertissement","Attribution de possession à la première barre atteignable"],
+ e:"Pas de passe directe sur une balle qui vient d'être bloquée (règle Passe sur balle bloquée) : Attribution de possession à la barre des 5.",r:"§19.1"},
+{id:"O",t:"La table glisse",T:4.5,legal:false,
+ ball:[[0,282.75,140],[1.5,282.75,140],[2.0,380,160],[4.5,384,160]],
+ rods:{6:[[0,30]],7:[[0,-35]]},tableMove:[[1.4,0,0],[1.7,9,4]],kicks:[[1.5,5,0]],
+ subs:[[0,1.4,"La barre des 3 orange tire…"],[1.4,4.5,"…et, en tirant, le joueur fait glisser les pieds de la table. Première fois du match."]],
+ pills:[[1.5,"info","Les pieds de la table bougent"],[2.2,"info","Première fois dans le match"]],
+ opts:["Avertissement","Attribution de possession à la première barre atteignable","Pénalty","Attribution de possession à la barre des 5"],ok:[0,1],
+ e:"Déplacement de la table : première infraction du match, Avertissement et Attribution de possession à la première barre atteignable.",r:"§20.3"},
+{id:"P",t:"Coup de hanche",T:4.5,legal:false,
+ ball:[[0,282.75,200],[1.6,282.75,200],[2.1,380,190],[4.5,384,190]],
+ rods:{6:[[0,0],[1.4,0],[1.65,-40]],7:[[0,25]]},kicks:[[1.6,5,2]],body:[[0,316,332],[1.3,316,332],[1.55,316,314],[2.2,316,332]],
+ subs:[[0,1.3,"La barre des 3 orange s'apprête à tirer."],[1.3,4.5,"Sans le vouloir, l'attaquant touche de la hanche la barre des 2 bleue : elle s'écarte et la balle passe."]],
+ pills:[[1.5,"info","Contact du corps avec une barre adverse"],[2.2,"info","Le contact a ouvert le passage"]],
+ opts:["Attribution de possession à la première barre atteignable","Faute de conduite","Pénalty","Aucune, le contact était involontaire"],ok:[0],
+ e:"Interférence de barre : seul un contact involontaire ET sans conséquence est toléré. Ici il change le jeu : Attribution de possession à la première barre atteignable (et Faute de conduite s'il était volontaire).",r:"§17"},
+{id:"Q",t:"Le souffle",T:4.5,legal:false,
+ ball:[[0,140,182],[1.6,90,180],[2.4,70,128],[4.5,70,128]],
+ rods:{0:[[0,-45]],1:[[0,-40]]},air:[[1.5,2.4,80,320]],
+ subs:[[0,1.5,"La balle roule lentement vers le but orange."],[1.5,4.5,"Un joueur orange souffle dessus : elle dévie et ne rentre pas."]],
+ pills:[[0.2,"info","Balle en route vers le but"],[1.6,"info","Souffle sur la balle"],[2.5,"info","Le but est évité"]],
+ opts:["Point attribué à l'équipe bleue","Faute de conduite","Replay","Avertissement"],ok:[0,1],
+ e:"Influence illégale : si l'action empêche la balle d'entrer dans le but de l'équipe fautive, l'adversaire se voit attribuer un point. Elle est aussi sanctionnée d'une Faute de conduite.",r:"§21"},
+{id:"R",t:"« Stop ! » pendant un tir",T:4.2,legal:false,
+ ball:[[0,282.75,175],[1.5,282.75,175],[1.8,330,176],[2.0,349.75,176],[4.2,349.75,176]],
+ rods:{6:[[0,0]],7:[[0,0]]},kicks:[[1.5,5,1]],say:[[1.6,2.6,359,40,"Stop !"]],
+ subs:[[0,1.5,"La barre des 3 orange tire."],[1.5,4.2,"Pendant que la balle file vers le but, le gardien bleu crie « Stop ! » et bloque la balle."]],
+ pills:[[1.6,"info","Interruption pendant un tir"],[2.2,"info","Aucune raison urgente"]],
+ opts:["Attribution de possession à la première barre atteignable","Faute de conduite","Replay","Aucune, un joueur peut toujours dire « Stop ! »"],ok:[0,1],
+ e:"Interrompre le jeu pendant une transition contrôlée est un Comportement perturbateur : Attribution de possession à la première barre atteignable et Faute de conduite.",r:"§8.2.3 et §24.2"},
+{id:"T",t:"Balle rendue morte",T:4.5,legal:false,
+ ball:[[0,197,135],[1.4,197,135],[2.2,210,150],[4.5,210,150]],
+ rods:{3:[[0,0],[1.4,0],[2.0,6]],4:[[0,20]]},kicks:[[1.4,3,1]],
+ subs:[[0,1.4,"La barre des 5 orange a la balle bien en main."],[1.4,4.5,"Le joueur la pousse doucement entre les deux barres des 5, où plus personne ne l'atteint."]],
+ pills:[[0.2,"info","Possession contrôlée"],[2.3,"info","Balle immobile, hors de portée"]],
+ opts:["Attribution de possession à la barre des 5","Replay","Faute de conduite","Aucune, on rejoue depuis la barre des 5 bleue"],
+ e:"Un joueur ne doit pas rendre volontairement la balle morte quand il l'a sous contrôle (règle Balle rendue morte) : Attribution de possession à la barre des 5.",r:"§8.2.1"},
+{id:"U",t:"Barre pliée",T:4.5,legal:false,
+ ball:[[0,210,200],[1.9,210,200],[2.6,197,198],[4.5,197,198]],
+ rods:{4:[[0,-18]]},flex:[[1.0,2.4,3,12,200]],
+ subs:[[0,1.0,"La balle est arrêtée entre les deux barres des 5 : aucune figurine ne l'atteint."],[1.0,4.5,"Le joueur orange tord sa barre pour aller la chercher."]],
+ pills:[[0.2,"info","Balle hors de portée"],[1.2,"info","La barre est pliée vers la balle"]],
+ opts:["Attribution de possession à la barre des 5","Replay","Faute de conduite","Aucune, la balle était atteignable"],
+ e:"Si le seul moyen de toucher la balle est de fléchir la barre, la balle est morte. Toucher une balle inatteignable en fléchissant la barre, c'est la règle Flexion illégale : Attribution de possession à la barre des 5.",r:"§8.2.1"},
+{id:"X",t:"Petite vibration",T:4.5,legal:false,
+ ball:[[0,282.75,175],[4.5,282.75,175]],
+ rods:{5:[[0,0],[0.5,-6],[0.9,5],[1.3,0]]},shake:[[1.5,2.5,1.1]],
+ subs:[[0,1.5,"La barre des 3 orange a la possession contrôlée."],[1.5,4.5,"Le défenseur bleu fait vibrer la table : ça se sent et ça se voit, sans grosse secousse."]],
+ pills:[[0.2,"info","Possession contrôlée adverse"],[1.6,"info","Vibration ressentie et visible"],[2.6,"info","Match sans arbitre"]],
+ opts:["Replay","Attribution de possession à la barre des 3","Avertissement","Faute de conduite"],
+ e:"Mouvement de la caisse de niveau 2 pendant la possession contrôlée adverse : Replay (en match arbitré, Attribution de Reset ou Replay).",r:"§20 et §20.1"},
+{id:"Y",t:"Balle sur la ligne",T:4.5,legal:false,
+ ball:[[0,360,182],[1.2,376,182],[1.8,376,182],[2.3,388,182],[4.5,388,182]],
+ rods:{7:[[0,-40]]},shake:[[1.8,2.1,1.2]],
+ subs:[[0,1.8,"La balle s'arrête à cheval sur la ligne de but bleue."],[1.8,4.5,"Un attaquant orange donne un petit coup dans la table : la balle tombe dans le but."]],
+ pills:[[1.3,"info","Balle sur la ligne de but"],[1.9,"info","Léger mouvement de la caisse"],[2.4,"info","But"]],
+ opts:["Attribution de possession à la barre des 5","Le but compte","Replay","Avertissement"],
+ e:"Aucun mouvement de la caisse, même léger, n'est permis quand la balle surplombe la ligne de but : Attribution de possession à la barre des 5. Le but ne compte pas.",r:"§20.1"},
+{id:"Z",t:"Secousse pendant une passe",T:4.6,legal:false,
+ ball:[[0,197,175],[1.4,197,175],[1.8,264.75,175],[2.3,300,222],[4.6,302,226]],
+ rods:{4:[[0,20]]},kicks:[[1.4,3,2]],shake:[[1.45,1.9,4]],
+ subs:[[0,1.4,"La barre des 5 orange passe vers sa barre des 3."],[1.4,4.6,"Pendant la passe, le bleu secoue fort la table : la balle touche la barre des 3 orange sans être contrôlée et s'échappe."]],
+ pills:[[1.5,"info","Forte secousse pendant l'attaque"],[1.9,"info","Contact sur la barre des 3 orange"],[2.4,"info","Pas de possession contrôlée"]],
+ opts:["Attribution de possession à la barre de contact","Replay","Avertissement","Pénalty"],
+ e:"Mouvement de la caisse de niveau 3 pendant l'action d'attaque adverse, qui se termine par un contact sans possession contrôlée : Attribution de possession à la barre de contact (ici la barre des 3 orange).",r:"§20.1 et §20.2"},
+{id:"AA",t:"Attrapée au vol",T:4.2,legal:false,
+ ball:[[0,282.75,110,0],[1.2,282.75,110,0],[1.7,262,60,2],[2.0,255,30,2.4],[4.2,255,30,2.4]],
+ hand:[[1.6,255,-20],[2.0,255,30],[4.2,255,30]],handTop:true,kicks:[[1.2,5,0]],
+ subs:[[0,1.2,"La barre des 3 orange tire fort."],[1.2,4.2,"La balle saute au-dessus de la caisse : un joueur bleu l'attrape en l'air."]],
+ pills:[[1.6,"info","Balle en l'air au-dessus de la caisse"],[2.1,"info","Attrapée à la main"]],
+ opts:["Faute de conduite","Replay","Attribution de possession à la barre des 5","Aucune, la balle était sortie"],
+ e:"Un joueur ne doit pas attraper la balle en l'air au-dessus du périmètre de la caisse (règle Capture aérienne illégale) : Faute de conduite.",r:"§8.2.2"},
+{id:"AB",t:"Changement de poste",T:4.5,legal:false,
+ ball:[[0,282.75,200],[1.0,282.75,200],[1.2,282.75,160],[2.0,282.75,200],[4.5,282.75,200]],
+ bodies:[["o",[[0,110,338],[1.6,110,338],[2.6,260,338],[4.5,260,338]]],["o",[[0,260,338],[1.6,260,338],[2.6,110,338],[4.5,110,338]]]],
+ subs:[[0,1.5,"Double. La barre des 3 orange a la balle, le jeu est en cours."],[1.5,4.5,"Les deux joueurs orange échangent leurs places sans arrêter le jeu."]],
+ pills:[[0.2,"info","Jeu actif"],[1.7,"info","Échange de postes"]],
+ opts:["Faute de conduite","Avertissement","Replay","Aucune, en double c'est libre"],
+ e:"Changer de positions pendant le jeu actif est une infraction (règle Changement de position illégal) : Faute de conduite. On peut changer entre les points, entre les manches, et avant ou après un pénalty.",r:"§12"},
+{id:"AD",t:"Entraînement entre les points",T:5,legal:false,
+ ball:[[0,222.25,135],[0.6,222.25,175],[1.2,222.25,135],[1.8,222.25,215],[2.4,222.25,135],[3.0,222.25,175],[5,222.25,175]],
+ kicks:[[0.1,4,1],[0.7,4,2],[1.3,4,1],[1.9,4,3],[2.5,4,1]],
+ subs:[[0,5,"L'orange vient de marquer. Pendant la pause, le bleu enchaîne les gestes avec sa barre des 5 au lieu de servir."]],
+ pills:[[0.2,"info","Pause entre les points"],[1.5,"info","Gestes répétés avec contrôle"]],
+ opts:["Faute de conduite","Retard de jeu, avertissement","Replay","Aucune, c'est sa balle"],
+ e:"Il est interdit de s'entraîner entre les points (règle Entraînement illégal) : Faute de conduite. L'entraînement est permis entre les manches et pendant un arrêt de plus de 10 minutes.",r:"§14"},
+{id:"AE",t:"Faute avouée",T:4.4,legal:false,
+ ball:[[0,282.75,175],[1.2,282.75,175],[1.5,282.75,140],[1.9,282.75,140],[4.4,282.75,140]],
+ say:[[1.5,2.8,210,292,"Stop ! J'ai touché la barre avec la hanche"]],
+ subs:[[0,1.5,"La barre des 3 orange a la balle."],[1.5,4.4,"Le défenseur orange arrête lui-même le jeu pour signaler une faute de sa propre équipe."]],
+ pills:[[1.6,"info","Interruption pendant le jeu actif"],[2.2,"info","Pour une faute de sa propre équipe"]],
+ opts:["Attribution de possession à la première barre atteignable","Replay","Faute de conduite","Aucune, c'est du fair-play"],
+ e:"Un joueur ne doit pas interrompre le jeu actif pour signaler une faute de sa propre équipe (règle Interruption pour auto-infraction) : Attribution de possession à la première barre atteignable. Il peut la signaler une fois le jeu arrêté.",r:"§10"},
+{id:"AI",t:"Passe 2 → 5 sur balle arrêtée",T:4.8,legal:false,
+ ball:[[0,112.75,140],[1.8,112.75,140],[2.3,180,155],[4.8,180,155]],
+ rods:{1:[[0,0],[0.6,-5],[0.9,4],[1.2,-3],[1.5,0]],3:[[0,20]]},kicks:[[1.8,1,0]],
+ subs:[[0,1.8,"La barre des 2 orange a la balle arrêtée. Le joueur hésite…"],[1.8,4.8,"…puis passe directement à sa barre des 5."]],
+ pills:[[0.2,"info","Balle arrêtée, barre des 2"],[0.7,"info","Hésitation"],[2.0,"info","Passe directe 2 → 5"]],
+ opts:["Attribution de possession à la barre des 5","Replay","Aucune, depuis la défense c'est libre","Faute de conduite"],
+ e:"La passe d'une barre défensive vers la barre des 5 est une passe directe : les mêmes restrictions s'appliquent qu'entre la barre des 5 et la barre des 3 (règle Passe sur balle arrêtée). Attribution de possession à la barre des 5.",r:"§19 et §19.1"},
+{id:"AJ",t:"Du gardien à la barre des 5",T:4.6,legal:true,
+ ball:[[0,70,175],[0.6,70,175],[1.0,112.75,150],[1.1,112.75,150],[1.5,180,175],[4.6,180,175]],
+ rods:{1:[[0,10]],2:[[0,15]]},kicks:[[0.6,0,0],[1.1,1,0]],
+ subs:[[0,1.0,"Le gardien orange donne la balle à sa barre des 2…"],[1.0,4.6,"…qui l'envoie aussitôt, en mouvement, vers sa barre des 5."]],
+ pills:[[0.6,"blue","Transfert dans la zone défensive"],[1.2,"info","Passe directe 2 → 5, balle en mouvement"]],
+ e:"La zone défensive regroupe le gardien et la barre des 2 : passer de l'un à l'autre est un transfert. Après un transfert, la passe directe sur balle en mouvement est légale.",r:"§19 et §29.1"},
+{id:"AK",t:"Rebonds puis autre paroi",T:6.2,legal:true,
+ ball:[[0,197,95],[0.5,197,75],[0.9,197,95],[1.4,197,75],[1.8,197,95],[2.3,197,75],[2.7,197,95],[3.6,197,268],[4.1,197,268],[4.6,264.75,240],[6.2,264.75,240]],
+ rods:{3:[[0,0],[3.0,0],[3.4,10]],4:[[0,-20]]},kicks:[[0.1,3,0],[1.0,3,0],[1.9,3,0],[4.1,3,4]],
+ subs:[[0,2.8,"Trois rebonds de figurine extérieure contre la paroi du haut…"],[2.8,4.0,"…puis la balle traverse et touche la paroi d'en face…"],[4.0,6.2,"…et la figurine extérieure de ce côté passe à la barre des 3."]],
+ pills:[[0.5,"info","Rebonds 1, 2, 3"],[3.2,"info","Balle jouée contre la paroi opposée"],[4.2,"info","Passe directe"]],
+ e:"Après trois rebonds, la restriction est levée par un transfert ou en jouant la balle contre la paroi latérale opposée. La passe qui suit est légale.",r:"§19.1.1"},
+{id:"AL",t:"Conseil du public",T:4.5,legal:false,
+ ball:[[0,282.75,175],[2.3,282.75,175],[2.7,380,205],[4.5,384,205]],
+ rods:{6:[[0,40]],7:[[0,-40]]},kicks:[[2.3,5,1]],say:[[0.8,2.2,200,292,"Tire en diagonale !"]],
+ bodies:[["o",[[0,190,350]]]],
+ subs:[[0,2.2,"Pendant le jeu actif, un coéquipier de club crie un conseil depuis le public."],[2.2,4.5,"Le joueur orange suit le conseil et marque."]],
+ pills:[[0.9,"info","Conseil pendant le jeu actif"],[2.4,"info","Le joueur suit le conseil"]],
+ opts:["Faute de conduite","Le but compte, sans sanction","Replay","Pénalty"],
+ e:"Un joueur ne doit pas solliciter de coaching ni y donner suite pendant le jeu actif (règle Coaching illégal) : Faute de conduite. Le coaching est permis entre les points, entre les manches, pendant le prélude et un arrêt médical.",r:"§24.4"}
+];
+const SC_ORDER=["B","A","C","D","I","E","F","AJ","G","H","T","J","K","L","X","AA","M","N","AI","O","U","AB","AD","P","Q","Y","Z","AE","AK","AL","R"];
+const RX=[61.25,103.75,146.25,188.75,231.25,273.75,316.25,358.75],RT=["o","o","b","o","b","o","b","b"],RF=[[175],[140,210],[110,175,240],[95,135,175,215,255],[95,135,175,215,255],[110,175,240],[140,210],[175]];
+function track(tr,t){if(!tr||!tr.length)return null;if(t<=tr[0][0])return tr[0].slice(1);for(let i=1;i<tr.length;i++){if(t<=tr[i][0]){const a=tr[i-1],b=tr[i],k=(t-a[0])/((b[0]-a[0])||1);return a.slice(1).map((v,j)=>v+(b[j+1]-v)*k)}}return tr[tr.length-1].slice(1)}
+function scPills(s,t,extra){return (s.pills||[]).filter(p=>t>=p[0]).concat(extra||[])}
+function scFrame(s,t,extra,narrow){
+  const C={o:"#f28c28",b:"#2f7de1"};let g="";
+  let dx=0,dy=0;const mv=track(s.tableMove,t);if(mv){dx+=mv[0];dy+=mv[1]}
+  (s.shake||[]).forEach(([a,b,amp])=>{if(t>=a&&t<=b){dx+=Math.sin(t*90)*amp;dy+=Math.cos(t*77)*amp*.7}});
+  g+=`<g transform="translate(${dx.toFixed(2)},${dy.toFixed(2)})"><rect x="20" y="52" width="380" height="246" rx="8" fill="#26303c"/><rect x="40" y="70" width="340" height="210" fill="#1d7a46"/>`;
+  for(let i=0;i<8;i+=2)g+=`<rect x="${40+i*42.5}" y="70" width="42.5" height="210" fill="#218a4f"/>`;
+  g+=`<g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"><line x1="210" y1="70" x2="210" y2="280"/><circle cx="210" cy="175" r="26"/><rect x="40" y="130" width="24" height="90"/><rect x="356" y="130" width="24" height="90"/></g><rect x="33" y="148" width="7" height="54" fill="#e8edf2"/><rect x="380" y="148" width="7" height="54" fill="#e8edf2"/>`;
+  RX.forEach((x0,r)=>{const off=(track(s.rods&&s.rods[r],t)||[0])[0];const tm=RT[r];
+    const fl=(s.flex||[]).find(([a,b,rr])=>rr===r&&t>=a&&t<=b);let bend=0,by=175;if(fl){bend=fl[3]*Math.min(1,(t-fl[0])/.3,(fl[1]-t)/.3);by=fl[4]}
+    const x=x0;const bx=fy=>x+bend*Math.max(0,1-Math.abs(fy-by)/150);
+    g+=bend?`<path d="M${x} 36 Q ${x+bend*2} ${by} ${x} 314" fill="none" stroke="#c3ccd6" stroke-width="3"/>`:`<line x1="${x}" y1="36" x2="${x}" y2="314" stroke="#c3ccd6" stroke-width="3"/>`;
+    g+=tm==="o"?`<rect x="${x-4}" y="298" width="8" height="18" rx="3" fill="#111"/><rect x="${x-4}" y="304" width="8" height="12" rx="3" fill="${C.o}"/>`:`<rect x="${x-4}" y="34" width="8" height="18" rx="3" fill="#111"/><rect x="${x-4}" y="34" width="8" height="12" rx="3" fill="${C.b}"/>`;
+    const spin=(s.spin||[]).find(([a,b,rr])=>rr===r&&t>=a&&t<=b);
+    RF[r].forEach((fy0,f)=>{const fy=fy0+off;const x=bx(fy);let foot="";
+      const kk=(s.kicks||[]).find(([kt,rr,ff])=>rr===r&&ff===f&&t>=kt&&t<kt+.25);
+      const dir=tm==="o"?1:-1;
+      if(kk){const p=(t-kk[0])/.25;foot=`<line x1="${x}" y1="${fy}" x2="${x+dir*14*Math.sin(p*Math.PI)}" y2="${fy}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>`}
+      const pn=(s.pin||[]).find(([a,b,rr,ff])=>rr===r&&ff===f&&t>=a&&t<=b);
+      if(pn)foot=`<line x1="${x}" y1="${fy}" x2="${x+dir*9}" y2="${fy}" stroke="${C[tm]}" stroke-width="6" stroke-linecap="round"/>`;
+      if(spin){const L=14*Math.sin((t-spin[0])*38);foot=`<line x1="${x}" y1="${fy}" x2="${x+L}" y2="${fy}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`}
+      g+=`${foot}<rect x="${x-5}" y="${fy-7}" width="10" height="14" rx="3" fill="${C[tm]}"/><circle cx="${x}" cy="${fy}" r="3.2" fill="${tm==="o"?"#b85d10":"#1b4f9c"}"/>`});
+  });
+  const b=track(s.ball,t);if(b){const z=b[2]||0;let bx=b[0],by=b[1];(s.shake||[]).forEach(([a,bb,amp])=>{if(t>=a&&t<=bb){bx+=Math.sin(t*131)*amp*.5}});
+    g+=`<ellipse cx="${bx+z*9}" cy="${by+z*7}" rx="${5+z*2}" ry="${4+z}" fill="#000" opacity="${.25-z*.08}"/><circle cx="${bx}" cy="${by}" r="${5+z*3}" fill="#fff" stroke="#cfd6dd" stroke-width="1"/>`}
+  g+=`</g>`;
+  const h=track(s.hand,t);if(h&&t>=s.hand[0][0]&&s.handTop)g+=`<line x1="${h[0]}" y1="-10" x2="${h[0]}" y2="${h[1]-8}" stroke="${C.b}" stroke-width="16" stroke-linecap="round"/><circle cx="${h[0]}" cy="${h[1]}" r="9" fill="#f1c7a1"/>`;else if(h&&t>=s.hand[0][0])g+=`<line x1="${h[0]}" y1="370" x2="${h[0]}" y2="${h[1]+8}" stroke="${C.o}" stroke-width="16" stroke-linecap="round"/><circle cx="${h[0]}" cy="${h[1]}" r="9" fill="#f1c7a1"/>`;
+  (s.bodies||[]).forEach(([cc,tr])=>{const p=track(tr,t);if(p)g+=`<ellipse cx="${p[0]}" cy="${p[1]}" rx="30" ry="14" fill="${C[cc]}"/><circle cx="${p[0]}" cy="${p[1]+(cc==="o"?4:-4)}" r="9" fill="${cc==="o"?"#6b3a12":"#3b2a1a"}"/>`});
+  const bd=track(s.body,t);if(bd)g+=`<ellipse cx="${bd[0]}" cy="${bd[1]}" rx="34" ry="16" fill="${C.o}"/><circle cx="${bd[0]}" cy="${bd[1]+4}" r="10" fill="#6b3a12"/>`;
+  (s.air||[]).forEach(([a,bb,x,y])=>{if(t>=a&&t<=bb){const bl=track(s.ball,t);for(let k=0;k<3;k++){const o=(k-1)*10,ph=((t*3+k*.3)%1);g+=`<path d="M${x+o} ${y} Q ${(x+bl[0])/2+o+12} ${(y+bl[1])/2} ${bl[0]+o*.4} ${bl[1]+14}" fill="none" stroke="#dff3ff" stroke-width="2" stroke-dasharray="6 6" stroke-dashoffset="${-ph*24}" opacity=".8"/>`}g+=`<circle cx="${x}" cy="${y+18}" r="13" fill="${C.o}"/>`}});
+  const tm=s.timer;if(tm&&t>=tm[0]){const v=Math.min(tm[3],Math.floor(tm[2]+(tm[3]-tm[2])*Math.min(1,(t-tm[0])/(tm[1]-tm[0]))));g+=`<rect x="48" y="78" width="62" height="24" rx="12" fill="#0b1626" opacity=".85"/><circle cx="62" cy="90" r="6" fill="none" stroke="#fff" stroke-width="1.6"/><line x1="62" y1="90" x2="62" y2="86" stroke="#fff" stroke-width="1.6"/><text x="74" y="95" fill="${v>12?"#ff6b5e":"#fff"}" font-size="13" font-weight="700">${v} s</text>`}
+  (s.say||[]).forEach(([a,bb,x,y,txt])=>{if(t>=a&&t<=bb){const w=txt.length*7.5+18;g+=`<rect x="${x-w/2}" y="${y-13}" width="${w}" height="24" rx="12" fill="#fff"/><text x="${x}" y="${y+4}" text-anchor="middle" fill="#0b1626" font-size="13" font-weight="700">${txt}</text>`}});
+  if(!narrow){let py=56;g+=`<text x="414" y="${py}" fill="#8fb3d9" font-size="11" font-weight="600">Situation</text>`;py+=10;
+  const pills=scPills(s,t,extra);
+  pills.forEach(([_,k,txt])=>{const col={info:["#ffffff","#0b1626"],blue:["#2f7de1","#fff"],ok:["#1fae5b","#fff"],ko:["#e5483b","#fff"]}[k];const lines=wrap(txt,36);const hh=lines.length*13+9;g+=`<rect x="414" y="${py}" width="212" height="${hh}" rx="8" fill="${col[0]}"/>`;lines.forEach((l,j)=>g+=`<text x="424" y="${py+15+j*13}" fill="${col[1]}" font-size="10.5" font-weight="600">${escH(l)}</text>`);py+=hh+6})}
+  const sub=(s.subs||[]).find(([a,bb])=>t>=a&&t<=bb);if(sub){const lines=wrap(sub[2],62);const hh=lines.length*15+8;g+=`<rect x="20" y="${352-hh}" width="380" height="${hh}" rx="6" fill="#000" opacity=".55"/>`;lines.forEach((l,j)=>g+=`<text x="210" y="${352-hh+16+j*15}" text-anchor="middle" fill="#fff" font-size="12">${escH(l)}</text>`)}
+  return g;
+}
+function wrap(s,n){const w=s.split(" ");const out=[];let cur="";w.forEach(x=>{if((cur+" "+x).trim().length>n){out.push(cur);cur=x}else cur=(cur+" "+x).trim()});if(cur)out.push(cur);return out}
+function escH(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+{
+const MODE=location.hash==="#libre"?"libre":location.hash==="#situations"?"sit":null;
+const N=10,NQ=8,SCPOS=[4,9],KEY="itsfq2";
+const isSc=p=>SCPOS.includes(p),qi=p=>p-SCPOS.filter(x=>x<p).length;
+const SCREL={A:[51],B:[49],C:[58],D:[56],E:[51],F:[30],G:[0,23,24],H:[22,14],I:[22,14],J:[50],K:[50],L:[48],M:[52,53,54],N:[51],O:[55,80],P:[47],Q:[57],R:[32,77],T:[],U:[31],X:[53],Y:[],Z:[],AA:[],AB:[39],AD:[41],AE:[35],AI:[51],AJ:[],AK:[50],AL:[62,63,78]};
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const hm=/^#jour-(\d{1,3})$/.exec(location.hash);const today=hm?new Date(2026,10,29+(+hm[1]),12):new Date(),TK=dkey(today);
+const dayNum=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/864e5);
+function rng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const LVL=[1,2,1,1,1,2,1,2,2,1,3,1,1,4,2,3,3,3,1,2,1,1,4,2,4,3,3,1,1,2,3,3,4,3,4,4,2,2,4,2,2,3,3,3,3,1,2,3,4,5,3,5,2,4,4,4,2,3,2,2,3,3,4,3,2,2,4,4,3,4,3,4,4,5,5,3,3,3,3,2,4,3];
+const START=Date.UTC(2026,10,30)/864e5;
+const dayIdx=Math.max(0,dayNum-START);
+let store={},retry={},retryS={};try{retryS=JSON.parse(localStorage.getItem(KEY+"s")||"{}")}catch(e){}
+try{store=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+try{retry=JSON.parse(localStorage.getItem(KEY+"r")||"{}")}catch(e){}
+const r0=rng(20261130);
+const ladder=BANK.map((_,i)=>({i,k:LVL[i]+r0()})).sort((x,y)=>x.k-y.k).map(o=>o.i);
+function base(){
+  if((dayIdx+1)*NQ<=BANK.length)return ladder.slice(dayIdx*NQ,dayIdx*NQ+NQ+8).filter(i=>!EXCL.has(i)).slice(0,NQ);
+  const r=rng(dayNum*31+5);
+  const pool=shuffle(BANK.map((_,i)=>i).filter(i=>LVL[i]>=4),r);
+  if(dayIdx*NQ<BANK.length){const rest=ladder.slice(dayIdx*NQ);return rest.concat(pool.filter(i=>!rest.includes(i))).filter(i=>!EXCL.has(i)).slice(0,NQ)}
+  return pool.concat(shuffle(ladder.slice(-30),r).filter(i=>!pool.includes(i))).filter(i=>!EXCL.has(i)).slice(0,NQ);
+}
+function pick(){
+  const b=base();
+  const due=Object.keys(retry).map(Number).filter(i=>retry[i]<=dayIdx&&!b.includes(i)&&!EXCL.has(i)).sort((x,y)=>retry[x]-retry[y]).slice(0,5);
+  if(!due.length)return b;
+  const keep=b.map((id,k)=>({id,k})).sort((x,y)=>LVL[y.id]-LVL[x.id]||x.k-y.k).slice(0,NQ-due.length).sort((x,y)=>x.k-y.k).map(o=>o.id);
+  const out=keep.slice();const r=rng(dayNum*53+11);
+  due.forEach(id=>out.splice(Math.floor(r()*(out.length+1)),0,id));
+  return out;
+}
+let st=store[TK];
+if(st&&(!st.ids||st.ids.length!==NQ||!Array.isArray(st.sc)||st.ans.some(x=>typeof x==="number")))st=null;
+function recentSc(n){const out=new Set();for(let k=1;k<=n;k++){const d=new Date(today);d.setDate(d.getDate()-k);const s=store[dkey(d)];if(s&&Array.isArray(s.sc))s.sc.forEach(x=>out.add(x))}return out}
+function pickSc(){const r1=recentSc(1),r3=recentSc(3),out=[];
+  Object.keys(retryS).filter(k=>retryS[k]<=dayIdx&&!r1.has(k)).sort((x,y)=>retryS[x]-retryS[y]).slice(0,1).forEach(k=>out.push(k));
+  const seen=new Set();Object.entries(store).forEach(([k,s])=>{if(k<TK&&Array.isArray(s.sc))s.sc.forEach(x=>seen.add(x))});
+  SC_ORDER.filter(id=>!seen.has(id)&&!out.includes(id)).slice(0,2-out.length).forEach(id=>out.push(id));
+  const L=SC_ORDER.length;for(let j=0;j<L&&out.length<2;j++){const id=SC_ORDER[(dayIdx*2+j)%L];if(!out.includes(id)&&!r3.has(id))out.push(id)}
+  for(let j=0;j<L&&out.length<2;j++){const id=SC_ORDER[(dayIdx*2+j)%L];if(!out.includes(id)&&!r1.has(id))out.push(id)}
+  return out.sort((x,y)=>SC_ORDER.indexOf(x)-SC_ORDER.indexOf(y))}
+const scIds=st?st.sc:pickSc();
+const EXCL=new Set(scIds.flatMap(x=>SCREL[x]||[]));
+const ids=st?st.ids:pick();
+const SCS=scIds.map((id,k)=>{const S=SCN.find(x=>x.id===id);const ok=S.ok||[0];return{S,re:id in retryS,opts:S.legal?[]:shuffle(S.opts.map((_,j)=>j),rng(dayNum*7+3+k*101)),ok,txt:S.legal?"":ok.map(o=>S.opts[o]).join(" + "),pos:SCPOS[k]}});
+const wasDue=new Set(ids.filter(id=>id in retry));
+const qs=ids.map((id,k)=>{const r=rng(dayNum*97+k*13+7);const perm=shuffle([0,1,2,3],r);const b=BANK[id];return{q:b[0],c:perm.map(p=>b[1][p]),a:(b[4]||[0]).map(o=>perm.indexOf(o)).sort(),e:b[2],r:b[3],l:LVL[id],id,re:wasDue.has(id)}});
+const level=Math.round(qs.reduce((t,q)=>t+q.l,0)/NQ*10)/10;
+const expert=(dayIdx+1)*NQ>BANK.length;
+if(!st)st={ids,sc:scIds,ans:[],ok:[]};
+function save(){store[TK]=st;try{localStorage.setItem(KEY,JSON.stringify(store));localStorage.setItem(KEY+"r",JSON.stringify(retry));localStorage.setItem(KEY+"s",JSON.stringify(retryS))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("lvl").textContent=`Jour ${dayIdx+1} · niveau moyen ${String(level).replace(".",",")} sur 5${expert?" · mode expert":""}`;
+$("date").textContent=today.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).replace(/^./,c=>c.toUpperCase());
+const same=(x,y)=>x.length===y.length&&[...x].sort().every((v,k)=>v===[...y].sort()[k]);
+let view=0;while(view<N&&st.ok[view]!=null)view++;
+function rod(){$("rod").innerHTML=Array.from({length:N},(_,i)=>{const c=st.ok[i]==null?"":st.ok[i]?"ok":"ko";return`<span class="bead ${c} ${i===view&&view<N?"cur":""}"></span>`}).join("")}
+function scoreOf(s){return s.ok.filter(Boolean).length}
+function question(){
+  if(isSc(view))return scenario(SCPOS.indexOf(view));
+  const i=view,q=qs[qi(i)],a=st.ans[i],done=a!=null;let sel=[];
+  $("card").innerHTML=`<div class="meta"><span>Question ${i+1} sur ${N}${q.re?" · à revoir":""}</span><span>Difficulté ${"●".repeat(q.l)}${"○".repeat(5-q.l)}</span></div>
+  <h2 class="q">${esc(q.q)}</h2><p class="hint">Une ou plusieurs réponses justes. Cochez, puis validez.</p>
+  <div class="opts">${q.c.map((c,j)=>{let cl="";if(done){if(q.a.includes(j))cl="good";else if(a.includes(j))cl="bad";if(a.includes(j))cl+=" sel"}return`<button class="opt multi ${cl}" data-j="${j}" aria-pressed="${done&&a.includes(j)}" ${done?"disabled":""}><span class="k">${"ABCD"[j]}</span><span>${esc(c)}</span></button>`}).join("")}</div>
+  ${done?`<div class="exp"><b>${st.ok[i]?"Bonne réponse.":"Pas tout à fait. Cette question reviendra dans quelques jours."}</b>${esc(q.e)}<div class="ref">Règles de match standard ITSF 3.0, ${esc(q.r)}</div></div>
+  <div class="row"><button class="btn" id="next">${i<N-1?"Question suivante":"Voir mon score"}</button></div>`:`<div class="row"><button class="btn" id="val" disabled>Valider</button></div>`}`;
+  if(!done){const val=$("val");$("card").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;sel=sel.includes(j)?sel.filter(x=>x!==j):sel.concat(j);b.classList.toggle("sel");b.setAttribute("aria-pressed",sel.includes(j));val.disabled=!sel.length});
+    val.onclick=()=>{st.ans[i]=sel.slice().sort();st.ok[i]=same(st.ans[i],q.a);if(st.ok[i])delete retry[q.id];else retry[q.id]=dayIdx+2+Math.floor(Math.random()*4);save();question();rod();hist();$("next").focus()}}
+  else $("next").onclick=()=>{view++;render()};
+}
+function result(){
+  const s=scoreOf(st);
+  const msg=s===10?"Sans faute. Vous pouvez arbitrer.":s>=8?"Très bon score.":s>=5?"Pas mal. Relisez les articles manqués.":"À revoir : les explications ci-dessous aident.";
+  $("card").innerHTML=`<div class="score"><div class="big">${s}<small> / ${N}</small></div><div><h2 class="q" style="margin:0">${msg}</h2><p style="margin:4px 0 0;color:var(--mut)">Prochain quiz demain.</p></div></div>
+  <ul class="rev">${Array.from({length:N},(_,i)=>{if(isSc(i))return scReview(SCPOS.indexOf(i));const q=qs[qi(i)];const ok=st.ok[i];return`<li><div class="t">${i+1}. ${esc(q.q)}</div><div class="a ${ok?"ok":"ko"}">${ok?"Juste":"Votre réponse : "+st.ans[i].map(j=>esc(q.c[j])).join(" + ")}</div>${ok?"":`<div class="a">Bonne réponse : <b>${q.a.map(j=>esc(q.c[j])).join(" + ")}</b> (${esc(q.r)})</div>`}</li>`}).join("")}</ul>
+  <div class="row"><button class="btn alt" id="again">Refaire le quiz du jour</button></div>`;
+  $("again").onclick=()=>{st={ids,sc:scIds,ans:[],ok:[]};save();view=0;render()};
+}
+
+let raf=0,drawFinal=()=>{};
+const hdr=SC=>`<rect width="640" height="360" fill="#0b1626"/><text x="20" y="24" fill="#fff" font-size="13" font-weight="700">Mise en pratique</text><text x="138" y="24" fill="#38bdf8" font-size="12" font-weight="600">| ${escH(SC.t)}</text>`;
+function scVerdict(k){const X=SCS[k],P=X.pos,a=st.ans[P];if(!a||st.ok[P]==null)return[];return[[0,st.ok[P]?"ok":"ko",X.S.legal?"Verdict : légal":"Verdict : illégal. "+X.txt]]}
+function scenario(k){
+  const X=SCS[k],SC=X.S,P=X.pos,done=st.ok[P]!=null;
+  $("card").innerHTML=`<div class="meta"><span>Question ${P+1} sur ${N} · mise en pratique${X.re?" · à revoir":""}</span><span>${esc(SC.r)}</span></div>
+  <h2 class="q">${esc(SC.t)} : légal ou non ?</h2>
+  <div class="stage"><svg id="sv" viewBox="0 0 640 360" role="img" aria-label="Animation de la situation"></svg></div>
+  <div class="pills" id="pills" hidden></div><div class="ctl"><button class="btn alt" id="replay">Rejouer l'animation</button><div class="bar"><i id="pb"></i></div></div>
+  <div id="ask"></div>`;
+  const sv=$("sv");const nar=()=>{const n=sv.clientWidth<560;sv.setAttribute("viewBox",n?"14 30 392 326":"0 0 640 360");$("pills").hidden=!n;return n};const pl=(t,ex)=>{if(sv.clientWidth<560)$("pills").innerHTML=scPills(SC,t,ex).map(p=>`<span class="pill ${p[1]}">${esc(p[2])}</span>`).join("")};
+  drawFinal=()=>{cancelAnimationFrame(raf);sv.innerHTML=hdr(SC)+scFrame(SC,SC.T,scVerdict(k),nar());pl(SC.T,scVerdict(k));$("pb").style.width="100%"};
+  let t0=performance.now(),ended=done;
+  const draw=()=>{const t=Math.min(SC.T,(performance.now()-t0)/1000);const ex=t>=SC.T?scVerdict(k):[];sv.innerHTML=hdr(SC)+scFrame(SC,t,ex,nar());pl(t,ex);$("pb").style.width=(t/SC.T*100)+"%";if(t<SC.T)raf=requestAnimationFrame(draw);else if(!ended){ended=true;ask(k)}};
+  cancelAnimationFrame(raf);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)t0=-1e9;
+  draw();
+  $("replay").onclick=()=>{cancelAnimationFrame(raf);t0=performance.now();draw()};
+  if(done)ask(k);
+}
+function ask(k){
+  const X=SCS[k],SC=X.S,P=X.pos,a=st.ans[P]||{},fin=st.ok[P]!=null;let s1=null,s2=[];
+  let h=`<p class="step">1. Cette action est-elle légale ?</p><div class="opts two">${["Légal","Illégal"].map((c,j)=>{const v=j===0;let cl="";if(a.l!=null){if(fin&&v===SC.legal)cl="good";else if(fin&&v===a.l)cl="bad";if(v===a.l)cl+=" sel"}return`<button class="opt ${cl}" data-l="${j}" ${a.l!=null?"disabled":""}><span class="k">${"AB"[j]}</span><span>${c}</span></button>`}).join("")}</div>`;
+  if(a.l==null)h+=`<div class="row"><button class="btn" id="v1" disabled>Valider</button></div>`;
+  if(a.l===false&&!SC.legal){h+=`<p class="step">2. Quelle sanction s'applique ?</p><p class="hint">Une ou plusieurs réponses justes. Cochez, puis validez.</p><div class="opts">${X.opts.map((o,j)=>{let cl="";if(a.s!=null){if(X.ok.includes(o))cl="good";else if(a.s.includes(o))cl="bad";if(a.s.includes(o))cl+=" sel"}return`<button class="opt multi ${cl}" data-s="${o}" ${a.s!=null?"disabled":""}><span class="k">${"ABCD"[j]}</span><span>${esc(SC.opts[o])}</span></button>`}).join("")}</div>`;if(a.s==null)h+=`<div class="row"><button class="btn" id="v2" disabled>Valider</button></div>`}
+  if(fin){const ok=st.ok[P];h+=`<div class="exp"><b>${ok?"Bien vu.":"Pas tout à fait. Cette situation reviendra dans quelques jours."} ${SC.legal?"L'action est légale.":"L'action est illégale."}</b>${esc(SC.e)}<div class="ref">Règles de match standard ITSF 3.0, ${esc(SC.r)}</div></div><div class="row"><button class="btn" id="next">${P<N-1?"Question suivante":"Voir mon score"}</button></div>`}
+  $("ask").innerHTML=h;
+  const finish=()=>{const a2=st.ans[P];st.ok[P]=SC.legal?a2.l===true:(a2.l===false&&same(a2.s,X.ok));if(st.ok[P])delete retryS[SC.id];else retryS[SC.id]=dayIdx+2+Math.floor(Math.random()*4);save();rod();hist();drawFinal();ask(k);const n=$("next");n&&n.focus()};
+  $("ask").querySelectorAll("[data-l]:not(:disabled)").forEach(b=>b.onclick=()=>{s1=b.dataset.l==="0";$("ask").querySelectorAll("[data-l]").forEach(x=>x.classList.toggle("sel",x===b));$("v1").disabled=false});
+  if($("v1"))$("v1").onclick=()=>{st.ans[P]={l:s1,s:null};if(s1===true||SC.legal)finish();else{save();ask(k)}};
+  $("ask").querySelectorAll("[data-s]:not(:disabled)").forEach(b=>b.onclick=()=>{const o=+b.dataset.s;s2=s2.includes(o)?s2.filter(x=>x!==o):s2.concat(o);b.classList.toggle("sel");$("v2").disabled=!s2.length});
+  if($("v2"))$("v2").onclick=()=>{st.ans[P].s=s2.slice().sort();finish()};
+  const n=$("next");if(n)n.onclick=()=>{cancelAnimationFrame(raf);view++;render()};
+}
+function scReview(k){const X=SCS[k],ok=st.ok[X.pos];return`<li><div class="t">${X.pos+1}. Mise en pratique : ${esc(X.S.t)}</div><div class="a ${ok?"ok":"ko"}">${ok?"Juste":"Raté"}</div>${ok?"":`<div class="a">Bonne réponse : <b>${X.S.legal?"légal":"illégal, "+esc(X.txt)}</b> (${esc(X.S.r)})</div>`}</li>`}
+function streak(){let n=0;const d=new Date(today);if(!(store[TK]&&(store[TK].ok||[]).length>=N))d.setDate(d.getDate()-1);for(;;){const s=store[dkey(d)];if(s&&(s.ok||[]).length>=N){n++;d.setDate(d.getDate()-1)}else break}return n}
+function hist(){
+  let h="";for(let k=13;k>=0;k--){const d=new Date(today);d.setDate(d.getDate()-k);const s=store[dkey(d)];let v="",bg="";
+    if(s&&(s.ok||[]).length>=N){const sc=(s.ok||[]).filter(Boolean).length;v=sc;bg=`style="background:color-mix(in srgb,var(--ok) ${15+sc*7}%,transparent)"`}
+    h+=`<div class="day"><i ${bg}>${v}</i>${d.toLocaleDateString("fr-FR",{weekday:"narrow"})} ${d.getDate()}</div>`}
+  $("days").innerHTML=h;$("streak").textContent=streak();
+}
+function render(){cancelAnimationFrame(raf);rod();hist();if(view>=N)result();else question()}
+/* Entraînement libre (#libre) et Mises en situation (#situations) : sessions sans fin, n'affectent pas le quiz du jour */
+const PS={n:0,good:0,last:[],qdeck:[],sdeck:[],cur:null,prevS:null};
+function pDraw(deck,all,avoid){if(!deck.length){let d=shuffle(all,Math.random);if(d.length>1&&d[d.length-1]===avoid)[d[0],d[d.length-1]]=[d[d.length-1],d[0]];deck.push(...d)}return deck.pop()}
+function pNext(){
+  const sit=MODE==="sit"||PS.n%5===4;
+  if(sit){const id=pDraw(PS.sdeck,SC_ORDER,PS.prevS);PS.prevS=id;const S=SCN.find(x=>x.id===id);PS.cur={sc:1,S,opts:S.legal?[]:shuffle(S.opts.map((_,j)=>j),Math.random),ok:S.ok||[0],ans:{},res:null}}
+  else{const id=pDraw(PS.qdeck,BANK.map((_,i)=>i));const b=BANK[id];const perm=shuffle([0,1,2,3],Math.random);PS.cur={sc:0,id,q:b[0],c:perm.map(p=>b[1][p]),a:(b[4]||[0]).map(o=>perm.indexOf(o)).sort(),e:b[2],r:b[3],l:LVL[id],ans:null,res:null}}
+  pRender();
+}
+function pDone(ok){const it=PS.cur;it.res=ok;PS.n++;if(ok)PS.good++;PS.last.push(ok);if(PS.last.length>10)PS.last.shift();
+  if(!ok){if(it.sc)PS.sdeck.splice(Math.max(0,PS.sdeck.length-6),0,it.S.id);else PS.qdeck.splice(Math.max(0,PS.qdeck.length-8),0,it.id)}pHead()}
+function pHead(){
+  $("lvl").textContent=PS.n?`${PS.n} réponse${PS.n>1?"s":""} · ${PS.good} juste${PS.good>1?"s":""} (${Math.round(PS.good/PS.n*100)} %)`:"Score de la session : aucune réponse pour l'instant";
+  const L=PS.last,cur=PS.cur&&PS.cur.res==null;const beads=L.map(v=>v?"ok":"ko");if(cur)beads.push("cur");
+  while(beads.length<10)beads.push("");const b=beads.slice(-10);
+  $("rod").innerHTML=b.map(c=>`<span class="bead ${c==="cur"?"cur":c}"></span>`).join("");
+}
+const nextBtn=()=>`<div class="row"><button class="btn" id="pnext">${MODE==="sit"?"Situation suivante":"Question suivante"}</button></div>`;
+function pRender(){cancelAnimationFrame(raf);pHead();if(PS.cur.sc)pScenario();else pQuestion()}
+function pQuestion(){
+  const q=PS.cur,a=q.ans,done=a!=null;let sel=[];
+  $("card").innerHTML=`<div class="meta"><span>Question ${PS.n+(done?0:1)}${q.res===false?"":""}</span><span>Difficulté ${"●".repeat(q.l)}${"○".repeat(5-q.l)}</span></div>
+  <h2 class="q">${esc(q.q)}</h2><p class="hint">Une ou plusieurs réponses justes. Cochez, puis validez.</p>
+  <div class="opts">${q.c.map((c,j)=>{let cl="";if(done){if(q.a.includes(j))cl="good";else if(a.includes(j))cl="bad";if(a.includes(j))cl+=" sel"}return`<button class="opt multi ${cl}" data-j="${j}" aria-pressed="${done&&a.includes(j)}" ${done?"disabled":""}><span class="k">${"ABCD"[j]}</span><span>${esc(c)}</span></button>`}).join("")}</div>
+  ${done?`<div class="exp"><b>${q.res?"Bonne réponse.":"Pas tout à fait. Cette question reviendra un peu plus loin."}</b>${esc(q.e)}<div class="ref">Règles de match standard ITSF 3.0, ${esc(q.r)}</div></div>${nextBtn()}`:`<div class="row"><button class="btn" id="val" disabled>Valider</button></div>`}`;
+  if(!done){const val=$("val");$("card").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;sel=sel.includes(j)?sel.filter(x=>x!==j):sel.concat(j);b.classList.toggle("sel");b.setAttribute("aria-pressed",sel.includes(j));val.disabled=!sel.length});
+    val.onclick=()=>{q.ans=sel.slice().sort();pDone(same(q.ans,q.a));pQuestion();$("pnext").focus()}}
+  else $("pnext").onclick=pNext;
+}
+function pTxt(X){return X.S.legal?"":X.ok.map(o=>X.S.opts[o]).join(" + ")}
+function pVerdict(){const X=PS.cur;if(X.res==null)return[];return[[0,X.res?"ok":"ko",X.S.legal?"Verdict : légal":"Verdict : illégal. "+pTxt(X)]]}
+function pScenario(){
+  const X=PS.cur,SC=X.S,done=X.res!=null;
+  $("card").innerHTML=`<div class="meta"><span>${MODE==="sit"?"Situation":"Question"} ${PS.n+(done?0:1)} · mise en pratique</span><span>${esc(SC.r)}</span></div>
+  <h2 class="q">${esc(SC.t)} : légal ou non ?</h2>
+  <div class="stage"><svg id="sv" viewBox="0 0 640 360" role="img" aria-label="Animation de la situation"></svg></div>
+  <div class="pills" id="pills" hidden></div><div class="ctl"><button class="btn alt" id="replay">Rejouer l'animation</button><div class="bar"><i id="pb"></i></div></div>
+  <div id="ask"></div>`;
+  const sv=$("sv");const nar=()=>{const n=sv.clientWidth<560;sv.setAttribute("viewBox",n?"14 30 392 326":"0 0 640 360");$("pills").hidden=!n;return n};const pl=(t,ex)=>{if(sv.clientWidth<560)$("pills").innerHTML=scPills(SC,t,ex).map(p=>`<span class="pill ${p[1]}">${esc(p[2])}</span>`).join("")};
+  drawFinal=()=>{cancelAnimationFrame(raf);sv.innerHTML=hdr(SC)+scFrame(SC,SC.T,pVerdict(),nar());pl(SC.T,pVerdict());$("pb").style.width="100%"};
+  let t0=performance.now(),ended=done;
+  const draw=()=>{const t=Math.min(SC.T,(performance.now()-t0)/1000);const ex=t>=SC.T?pVerdict():[];sv.innerHTML=hdr(SC)+scFrame(SC,t,ex,nar());pl(t,ex);$("pb").style.width=(t/SC.T*100)+"%";if(t<SC.T)raf=requestAnimationFrame(draw);else if(!ended){ended=true;pAsk()}};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)t0=-1e9;
+  draw();
+  $("replay").onclick=()=>{cancelAnimationFrame(raf);t0=performance.now();draw()};
+  if(done)pAsk();
+}
+function pAsk(){
+  const X=PS.cur,SC=X.S,a=X.ans,fin=X.res!=null;let s1=null,s2=[];
+  let h=`<p class="step">1. Cette action est-elle légale ?</p><div class="opts two">${["Légal","Illégal"].map((c,j)=>{const v=j===0;let cl="";if(a.l!=null){if(fin&&v===SC.legal)cl="good";else if(fin&&v===a.l)cl="bad";if(v===a.l)cl+=" sel"}return`<button class="opt ${cl}" data-l="${j}" ${a.l!=null?"disabled":""}><span class="k">${"AB"[j]}</span><span>${c}</span></button>`}).join("")}</div>`;
+  if(a.l==null)h+=`<div class="row"><button class="btn" id="v1" disabled>Valider</button></div>`;
+  if(a.l===false&&!SC.legal){h+=`<p class="step">2. Quelle sanction s'applique ?</p><p class="hint">Une ou plusieurs réponses justes. Cochez, puis validez.</p><div class="opts">${X.opts.map((o,j)=>{let cl="";if(a.s!=null){if(X.ok.includes(o))cl="good";else if(a.s.includes(o))cl="bad";if(a.s.includes(o))cl+=" sel"}return`<button class="opt multi ${cl}" data-s="${o}" ${a.s!=null?"disabled":""}><span class="k">${"ABCD"[j]}</span><span>${esc(SC.opts[o])}</span></button>`}).join("")}</div>`;if(a.s==null)h+=`<div class="row"><button class="btn" id="v2" disabled>Valider</button></div>`}
+  if(fin)h+=`<div class="exp"><b>${X.res?"Bien vu.":"Pas tout à fait. Cette situation reviendra un peu plus loin."} ${SC.legal?"L'action est légale.":"L'action est illégale."}</b>${esc(SC.e)}<div class="ref">Règles de match standard ITSF 3.0, ${esc(SC.r)}</div></div>${nextBtn()}`;
+  $("ask").innerHTML=h;
+  const finish=()=>{pDone(SC.legal?a.l===true:(a.l===false&&same(a.s,X.ok)));drawFinal();pAsk();const n=$("pnext");n&&n.focus()};
+  $("ask").querySelectorAll("[data-l]:not(:disabled)").forEach(b=>b.onclick=()=>{s1=b.dataset.l==="0";$("ask").querySelectorAll("[data-l]").forEach(x=>x.classList.toggle("sel",x===b));$("v1").disabled=false});
+  if($("v1"))$("v1").onclick=()=>{a.l=s1;a.s=null;if(s1===true||SC.legal)finish();else pAsk()};
+  $("ask").querySelectorAll("[data-s]:not(:disabled)").forEach(b=>b.onclick=()=>{const o=+b.dataset.s;s2=s2.includes(o)?s2.filter(x=>x!==o):s2.concat(o);b.classList.toggle("sel");$("v2").disabled=!s2.length});
+  if($("v2"))$("v2").onclick=()=>{a.s=s2.slice().sort();finish()};
+  const n=$("pnext");if(n)n.onclick=()=>{cancelAnimationFrame(raf);pNext()};
+}
+function practice(){
+  for(const sel of [".hist",".testbar",".streak"])document.querySelector(sel).style.display="none";
+  $("title").textContent=MODE==="sit"?"Mises en situation":"Entraînement libre";
+  $("date").textContent=MODE==="sit"?`${SCN.length} situations animées, dans le désordre, sans fin.`:`${BANK.length} questions dans le désordre, avec une mise en situation toutes les 5 questions.`;
+  $("note").textContent=MODE==="sit"?"Chaque situation revient une fois que toutes les autres sont passées. Une situation ratée revient quelques situations plus loin. Ce mode ne change rien au quiz du jour.":"Les questions ne se répètent pas avant que toute la banque soit passée. Une question ratée revient quelques questions plus loin. Ce mode ne change rien au quiz du jour ni à votre série.";
+  pNext();
+}
+if(MODE)practice();else render();
+const dayNo=Math.max(0,dayNum-START)+1;$("nextday").onclick=()=>{location.hash="jour-"+(dayNo+1)};$("today").hidden=!hm;$("today").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);location.reload()};
+document.querySelectorAll(".tabs a").forEach(a=>{if((a.getAttribute("href")==="#libre"&&MODE==="libre")||(a.getAttribute("href")==="#situations"&&MODE==="sit")||(a.getAttribute("href")==="#"&&!MODE))a.setAttribute("aria-current","page")});
+addEventListener("hashchange",()=>location.reload());
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"))</script>
+</body>
+</html>
